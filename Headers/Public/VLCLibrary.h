@@ -2,7 +2,7 @@
  * VLCLibrary.h: VLCKit.framework VLCLibrary header
  *****************************************************************************
  * Copyright (C) 2007 Pierre d'Herbemont
- * Copyright (C) 2007-2019 VLC authors and VideoLAN
+ * Copyright (C) 2007-2026 VLC authors and VideoLAN
  * $Id$
  *
  * Authors: Pierre d'Herbemont <pdherbemont # videolan.org>
@@ -105,6 +105,20 @@ OBJC_VISIBLE
  * \param icon Application icon name, e.g. "foobar"
  */
 - (void)setApplicationIdentifier:(NSString *)identifier withVersion:(NSString *)version andApplicationIconName:(NSString *)icon;
+
+/**
+ * Adds an HTTP bearer token for an origin for the lifetime of the library instance
+ * \param token bearer token, or nil to remove the matching tokens
+ * \param origin origin URL, e.g. "https://api.example.com:8443"
+ * \param realm realm the token is valid for, or nil
+ * \param scopes scopes granted to the token, or nil
+ * \return YES on success, NO on error
+ * \note The token takes precedence over Basic credentials, which are then only sent if the server asks for them
+ */
+- (BOOL)addHTTPAuthToken:(nullable NSString *)token
+               forOrigin:(NSURL *)origin
+                   realm:(nullable NSString *)realm
+                  scopes:(nullable NSArray<NSString *> *)scopes;
 
 /**
  * libvlc instance wrapped by the VLCLibrary instance

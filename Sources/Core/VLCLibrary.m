@@ -2,7 +2,7 @@
  * VLCLibrary.m: VLCKit.framework VLCLibrary implementation
  *****************************************************************************
  * Copyright (C) 2007 Pierre d'Herbemont
- * Copyright (C) 2007-2019 VLC authors and VideoLAN
+ * Copyright (C) 2007-2026 VLC authors and VideoLAN
  * $Id$
  *
  * Authors: Pierre d'Herbemont <pdherbemont # videolan.org>
@@ -255,6 +255,27 @@ static id<VLCEventsConfiguring> _sharedEventsConfiguration = nil;
 {
     if (_instance)
         libvlc_set_app_id(_instance, [identifier UTF8String], [version UTF8String], [icon UTF8String]);
+}
+
+- (BOOL)addHTTPAuthToken:(nullable NSString *)token
+               forOrigin:(NSURL *)origin
+                   realm:(nullable NSString *)realm
+                  scopes:(nullable NSArray<NSString *> *)scopes
+{
+    if (!_instance)
+        return NO;
+
+    const NSUInteger scopeCount = scopes.count;
+    const char *scopeStrings[scopeCount ?: 1];
+    for (NSUInteger i = 0; i < scopeCount; i++)
+        scopeStrings[i] = scopes[i].UTF8String;
+
+    return libvlc_add_http_auth_token(_instance,
+                                      origin.absoluteString.UTF8String,
+                                      realm.UTF8String,
+                                      scopeStrings,
+                                      scopeCount,
+                                      token.UTF8String) == 0;
 }
 
 - (void)dealloc
