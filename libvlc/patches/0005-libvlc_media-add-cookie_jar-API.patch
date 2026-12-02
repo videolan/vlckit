@@ -1,7 +1,7 @@
-From ae1de912c3054106bdfff3893db8b7632475c091 Mon Sep 17 00:00:00 2001
+From e2977302e21d90bd0079184654ef4adbcaafb5a8 Mon Sep 17 00:00:00 2001
 From: Thomas Guillem <thomas@gllm.fr>
 Date: Fri, 16 Sep 2016 15:51:11 +0200
-Subject: [PATCH 6/6] libvlc_media: add cookie_jar API
+Subject: [PATCH 5/5] libvlc_media: add cookie_jar API
 
 ---
  include/vlc/libvlc_media.h | 35 ++++++++++++++++++++
@@ -261,10 +261,10 @@ index 127b32ec5a..fc46e93538 100644
      if (ret == VLC_SUCCESS)
      {
 diff --git a/src/libvlccore.sym b/src/libvlccore.sym
-index 0dfaf5b419..ab259bca05 100644
+index 02f425eefb..60a2c18dd8 100644
 --- a/src/libvlccore.sym
 +++ b/src/libvlccore.sym
-@@ -874,6 +874,7 @@ vlc_player_GetAtoBLoop
+@@ -873,6 +873,7 @@ vlc_player_GetAtoBLoop
  vlc_player_GetCapabilities
  vlc_player_GetCategoryDelay
  vlc_player_GetCategoryLanguage
