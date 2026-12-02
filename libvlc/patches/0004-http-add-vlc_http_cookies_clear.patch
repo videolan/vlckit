@@ -1,4 +1,4 @@
-From b0001c234c2845be90b60620cc9c7292fb97b6b2 Mon Sep 17 00:00:00 2001
+From c9f75afb9737f1acc04840b23e89428344eefb5d Mon Sep 17 00:00:00 2001
 From: Thomas Guillem <thomas@gllm.fr>
 Date: Fri, 16 Sep 2016 15:51:10 +0200
 Subject: [PATCH 4/6] http: add vlc_http_cookies_clear

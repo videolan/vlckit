@@ -1,4 +1,4 @@
-From 4c0bb1bc9ef45d10ce3682c0438a4ff1876ae9f5 Mon Sep 17 00:00:00 2001
+From ae1de912c3054106bdfff3893db8b7632475c091 Mon Sep 17 00:00:00 2001
 From: Thomas Guillem <thomas@gllm.fr>
 Date: Fri, 16 Sep 2016 15:51:11 +0200
 Subject: [PATCH 6/6] libvlc_media: add cookie_jar API

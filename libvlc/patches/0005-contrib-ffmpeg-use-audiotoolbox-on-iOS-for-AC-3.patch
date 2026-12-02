@@ -1,4 +1,4 @@
-From 5ad80f63272fe9e16bb336ed1f4bdf3db8bf33e9 Mon Sep 17 00:00:00 2001
+From 1d79aecc66f768aad10e99df62b14217a690dfb5 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Felix=20Paul=20K=C3=BChne?= <felix@feepk.net>
 Date: Fri, 22 Jul 2016 11:11:44 +0200
 Subject: [PATCH 5/6] contrib/ffmpeg: use audiotoolbox on iOS for AC-3
