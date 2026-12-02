@@ -1,18 +1,18 @@
-From e2977302e21d90bd0079184654ef4adbcaafb5a8 Mon Sep 17 00:00:00 2001
+From 0766cef09aa344537c589313a8109ab8d6b60db1 Mon Sep 17 00:00:00 2001
 From: Thomas Guillem <thomas@gllm.fr>
 Date: Fri, 16 Sep 2016 15:51:11 +0200
 Subject: [PATCH 5/5] libvlc_media: add cookie_jar API
 
 ---
- include/vlc/libvlc_media.h | 35 ++++++++++++++++++++
- include/vlc_player.h       | 12 +++++++
- lib/libvlc.sym             |  2 ++
- lib/media.c                | 66 ++++++++++++++++++++++++++++++++++++++
- lib/media_internal.h       | 19 +++++++++++
- lib/media_player.c         | 12 +++++++
+ include/vlc/libvlc_media.h | 35 +++++++++++++++++
+ include/vlc_player.h       | 12 ++++++
+ lib/libvlc.sym             |  2 +
+ lib/media.c                | 78 ++++++++++++++++++++++++++++++++++++++
+ lib/media_internal.h       | 20 ++++++++++
+ lib/media_player.c         | 12 ++++++
  src/libvlccore.sym         |  1 +
- src/player/player.c        |  6 ++++
- 8 files changed, 153 insertions(+)
+ src/player/player.c        |  6 +++
+ 8 files changed, 166 insertions(+)
 
 diff --git a/include/vlc/libvlc_media.h b/include/vlc/libvlc_media.h
 index 2f042edfa6..8625c794e3 100644
@@ -97,7 +97,7 @@ index abcf4bc98e..aad11adf75 100644
  libvlc_release
  libvlc_renderer_item_name
 diff --git a/lib/media.c b/lib/media.c
-index 750fd96bec..acc8570f69 100644
+index 750fd96bec..b1fc0d7016 100644
 --- a/lib/media.c
 +++ b/lib/media.c
 @@ -218,6 +218,8 @@ void libvlc_media_add_subtree(libvlc_media_t *p_md, const input_item_node_t *nod
@@ -118,16 +118,17 @@ index 750fd96bec..acc8570f69 100644
      free( p_md );
  }
  
-@@ -268,6 +272,8 @@ libvlc_media_t * libvlc_media_new_from_input_item(input_item_t *p_input_item )
+@@ -268,6 +272,9 @@ libvlc_media_t * libvlc_media_new_from_input_item(input_item_t *p_input_item )
      input_item_SetLibvlcOwner( p_md->p_input_item, p_md, media_destroy );
      atomic_init(&p_md->parsed_status, libvlc_media_parsed_status_none);
      p_md->req = NULL;
++    vlc_mutex_init( &p_md->cookies_lock );
 +    p_md->p_cookies = NULL;
 +    p_md->i_cookies = 0;
  
      input_item_Hold( p_md->p_input_item );
  
-@@ -821,3 +827,63 @@ void libvlc_media_slaves_release( libvlc_media_slave_t **pp_slaves,
+@@ -821,3 +828,74 @@ void libvlc_media_slaves_release( libvlc_media_slave_t **pp_slaves,
      }
      free( pp_slaves );
  }
@@ -152,11 +153,16 @@ index 750fd96bec..acc8570f69 100644
 +{
 +    assert( psz_cookie != NULL && psz_host != NULL && psz_path != NULL );
 +
++    vlc_mutex_lock( &p_md->cookies_lock );
++
 +    struct libvlc_media_cookie_t *p_cookies =
 +        vlc_reallocarray( p_md->p_cookies, p_md->i_cookies + 1,
 +                          sizeof( *p_cookies ) );
 +    if( p_cookies == NULL )
++    {
++        vlc_mutex_unlock( &p_md->cookies_lock );
 +        return -1;
++    }
 +    p_md->p_cookies = p_cookies;
 +
 +    struct libvlc_media_cookie_t *p_new = &p_cookies[p_md->i_cookies];
@@ -169,30 +175,36 @@ index 750fd96bec..acc8570f69 100644
 +        free( p_new->psz_cookie );
 +        free( p_new->psz_host );
 +        free( p_new->psz_path );
++        vlc_mutex_unlock( &p_md->cookies_lock );
 +        return -1;
 +    }
 +    p_md->i_cookies++;
 +
++    vlc_mutex_unlock( &p_md->cookies_lock );
 +    return 0;
 +}
 +
 +void
 +libvlc_media_cookie_jar_clear( libvlc_media_t *p_md )
 +{
++    vlc_mutex_lock( &p_md->cookies_lock );
 +    media_cookies_clear( p_md );
++    vlc_mutex_unlock( &p_md->cookies_lock );
 +}
 +
 +void
 +libvlc_media_cookies_replay( libvlc_media_t *p_md,
 +                             vlc_http_cookie_jar_t *p_jar )
 +{
++    vlc_mutex_lock( &p_md->cookies_lock );
 +    for( size_t i = 0; i < p_md->i_cookies; ++i )
 +        vlc_http_cookies_store( p_jar, p_md->p_cookies[i].psz_cookie,
 +                                p_md->p_cookies[i].psz_host,
 +                                p_md->p_cookies[i].psz_path );
++    vlc_mutex_unlock( &p_md->cookies_lock );
 +}
 diff --git a/lib/media_internal.h b/lib/media_internal.h
-index b5b1e36b5e..e3ba8f254c 100644
+index b5b1e36b5e..175bab86a7 100644
 --- a/lib/media_internal.h
 +++ b/lib/media_internal.h
 @@ -32,6 +32,7 @@
@@ -221,11 +233,12 @@ index b5b1e36b5e..e3ba8f254c 100644
  /* A media is a wrapper of its input item and shares its reference count:
   * libvlc_media_retain()/libvlc_media_release() forward to the input item and
   * the media is destroyed with it through input_item_SetLibvlcOwner(). */
-@@ -52,8 +64,15 @@ struct libvlc_media_t
+@@ -52,8 +64,16 @@ struct libvlc_media_t
  
      _Atomic libvlc_media_parsed_status_t parsed_status;
      vlc_preparser_req *req;
 +
++    vlc_mutex_t cookies_lock;
 +    struct libvlc_media_cookie_t *p_cookies;
 +    size_t i_cookies;
  };
