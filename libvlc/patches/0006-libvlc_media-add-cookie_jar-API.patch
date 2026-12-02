@@ -1,7 +1,7 @@
-From a3597717c9d3eeb4b157e0f6e5d2afeabbf55373 Mon Sep 17 00:00:00 2001
+From 4c0bb1bc9ef45d10ce3682c0438a4ff1876ae9f5 Mon Sep 17 00:00:00 2001
 From: Thomas Guillem <thomas@gllm.fr>
 Date: Fri, 16 Sep 2016 15:51:11 +0200
-Subject: [PATCH 10/17] libvlc_media: add cookie_jar API
+Subject: [PATCH 6/6] libvlc_media: add cookie_jar API
 
 ---
  include/vlc/libvlc_media.h | 35 ++++++++++++++++++++
@@ -15,7 +15,7 @@ Subject: [PATCH 10/17] libvlc_media: add cookie_jar API
  8 files changed, 153 insertions(+)
 
 diff --git a/include/vlc/libvlc_media.h b/include/vlc/libvlc_media.h
-index 285dee1429..1b9eb85acd 100644
+index 2f042edfa6..8625c794e3 100644
 --- a/include/vlc/libvlc_media.h
 +++ b/include/vlc/libvlc_media.h
 @@ -708,6 +708,41 @@ LIBVLC_API
@@ -61,7 +61,7 @@ index 285dee1429..1b9eb85acd 100644
  
  # ifdef __cplusplus
 diff --git a/include/vlc_player.h b/include/vlc_player.h
-index 94c28a0749..f21e763302 100644
+index 169e949e80..7abbccd824 100644
 --- a/include/vlc_player.h
 +++ b/include/vlc_player.h
 @@ -114,6 +114,18 @@ vlc_player_New(vlc_object_t *parent, enum vlc_player_lock_type lock_type);
@@ -84,10 +84,10 @@ index 94c28a0749..f21e763302 100644
   * Lock the player.
   *
 diff --git a/lib/libvlc.sym b/lib/libvlc.sym
-index daadc8fdf7..b6d66e2881 100644
+index abcf4bc98e..aad11adf75 100644
 --- a/lib/libvlc.sym
 +++ b/lib/libvlc.sym
-@@ -214,6 +214,8 @@ libvlc_media_get_meta_extra
+@@ -224,6 +224,8 @@ libvlc_media_get_meta_extra
  libvlc_media_set_meta_extra
  libvlc_media_get_meta_extra_names
  libvlc_media_meta_extra_names_release
@@ -238,10 +238,10 @@ index b5b1e36b5e..e3ba8f254c 100644
  libvlc_media_t * libvlc_media_new_from_input_item( input_item_t * );
  
 diff --git a/lib/media_player.c b/lib/media_player.c
-index 652361a5fd..3fffa9145a 100644
+index 127b32ec5a..fc46e93538 100644
 --- a/lib/media_player.c
 +++ b/lib/media_player.c
-@@ -1046,6 +1046,18 @@ int libvlc_media_player_play( libvlc_media_player_t *p_mi )
+@@ -1056,6 +1056,18 @@ int libvlc_media_player_play( libvlc_media_player_t *p_mi )
      vlc_player_t *player = p_mi->player;
      vlc_player_Lock(player);
  
@@ -261,10 +261,10 @@ index 652361a5fd..3fffa9145a 100644
      if (ret == VLC_SUCCESS)
      {
 diff --git a/src/libvlccore.sym b/src/libvlccore.sym
-index a7dd79920b..238df2feff 100644
+index 0dfaf5b419..ab259bca05 100644
 --- a/src/libvlccore.sym
 +++ b/src/libvlccore.sym
-@@ -870,6 +870,7 @@ vlc_player_GetAtoBLoop
+@@ -874,6 +874,7 @@ vlc_player_GetAtoBLoop
  vlc_player_GetCapabilities
  vlc_player_GetCategoryDelay
  vlc_player_GetCategoryLanguage
@@ -273,10 +273,10 @@ index a7dd79920b..238df2feff 100644
  vlc_player_GetNextMedia
  vlc_player_GetError
 diff --git a/src/player/player.c b/src/player/player.c
-index 120060396f..6f9b33921f 100644
+index f26788d83f..33ce9c2817 100644
 --- a/src/player/player.c
 +++ b/src/player/player.c
-@@ -2096,6 +2096,12 @@ vlc_player_Delete(vlc_player_t *player)
+@@ -2095,6 +2095,12 @@ vlc_player_Delete(vlc_player_t *player)
      vlc_object_delete(player);
  }
  
@@ -290,5 +290,5 @@ index 120060396f..6f9b33921f 100644
  vlc_player_New(vlc_object_t *parent, enum vlc_player_lock_type lock_type)
  {
 -- 
-2.50.1 (Apple Git-155)
+2.54.0 (Apple Git-157)
 

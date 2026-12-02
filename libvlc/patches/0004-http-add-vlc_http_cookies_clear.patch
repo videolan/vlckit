@@ -1,7 +1,7 @@
-From ab1d4b354871b71ff84a0dc4753848e0b777971b Mon Sep 17 00:00:00 2001
+From b0001c234c2845be90b60620cc9c7292fb97b6b2 Mon Sep 17 00:00:00 2001
 From: Thomas Guillem <thomas@gllm.fr>
 Date: Fri, 16 Sep 2016 15:51:10 +0200
-Subject: [PATCH 06/17] http: add vlc_http_cookies_clear
+Subject: [PATCH 4/6] http: add vlc_http_cookies_clear
 
 Clear all cookies without deleting the jar.
 ---
@@ -23,7 +23,7 @@ index b9b25e64b6..976f6e664a 100644
  
  /**
 diff --git a/src/libvlccore.sym b/src/libvlccore.sym
-index d53911b4ff..a7dd79920b 100644
+index 02f425eefb..0dfaf5b419 100644
 --- a/src/libvlccore.sym
 +++ b/src/libvlccore.sym
 @@ -151,6 +151,7 @@ vlc_http_auth_ParseAuthenticationInfoHeader
@@ -60,5 +60,5 @@ index 0b523bee81..a8abf02164 100644
  }
  
 -- 
-2.50.1 (Apple Git-155)
+2.54.0 (Apple Git-157)
 

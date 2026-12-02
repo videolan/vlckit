@@ -1,7 +1,7 @@
-From a49c531f8b1e19710c2cb238312a62ff8b146587 Mon Sep 17 00:00:00 2001
+From 6cfbe3e7787e046fafa2e714e5cb45be1504b1a8 Mon Sep 17 00:00:00 2001
 From: Carola Nitz <nitz.carola@googlemail.com>
 Date: Fri, 29 Sep 2017 14:49:02 +0200
-Subject: [PATCH 02/17] contrib: use live555 version that is compatible with
+Subject: [PATCH 2/6] contrib: use live555 version that is compatible with
  LGPL2
 
 ---
@@ -46,5 +46,5 @@ index b8284d47b9..26298ed6e2 100644
  		echo "PREFIX = $(PREFIX)" >> $$subdir/Makefile.head && \
  		echo "LIBDIR = $(PREFIX)/lib" >> $$subdir/Makefile.head ; done
 -- 
-2.50.1 (Apple Git-155)
+2.54.0 (Apple Git-157)
 

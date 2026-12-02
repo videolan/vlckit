@@ -1,7 +1,7 @@
-From d870291363ae1f4817397ced03f18697f07cb62b Mon Sep 17 00:00:00 2001
+From ba6fde9da02bef1bc2124c96d7e2ad52bc1b1631 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Felix=20Paul=20K=C3=BChne?= <felix@feepk.net>
 Date: Mon, 10 Sep 2018 20:55:11 +0200
-Subject: [PATCH 04/17] http access: retain auth struct for the runtime of the
+Subject: [PATCH 3/6] http access: retain auth struct for the runtime of the
  module
 
 Previously, it was retained for a given connection only, so all information needed for a digest login was lost as soon as the module was reconnecting due to the expected 401 on attempted basic login
@@ -11,10 +11,10 @@ Previously, it was retained for a given connection only, so all information need
  2 files changed, 25 insertions(+), 3 deletions(-)
 
 diff --git a/modules/access/http.c b/modules/access/http.c
-index 5e56a4ffc4..a53681f25d 100644
+index 863207dc1f..265ff0f69c 100644
 --- a/modules/access/http.c
 +++ b/modules/access/http.c
-@@ -265,11 +265,15 @@ static int Open( vlc_object_t *p_this )
+@@ -221,11 +221,15 @@ static int Open( vlc_object_t *p_this )
          p_sys->url.psz_username = (char *) credential.psz_username;
          p_sys->url.psz_password = (char *) credential.psz_password;
      }
@@ -30,8 +30,8 @@ index 5e56a4ffc4..a53681f25d 100644
  connect:
      /* Connect */
      if( Connect( p_access ) )
-@@ -356,6 +360,8 @@ error:
-     free( p_sys->psz_referrer );
+@@ -310,6 +314,8 @@ error:
+     free( p_sys->psz_location );
      free( p_sys->psz_username );
      free( p_sys->psz_password );
 +    vlc_http_auth_Deinit( &p_sys->auth );
@@ -39,7 +39,7 @@ index 5e56a4ffc4..a53681f25d 100644
  
      return ret;
  }
-@@ -384,6 +390,9 @@ static void Close( vlc_object_t *p_this )
+@@ -336,6 +342,9 @@ static void Close( vlc_object_t *p_this )
      free( p_sys->psz_username );
      free( p_sys->psz_password );
  
@@ -49,7 +49,7 @@ index 5e56a4ffc4..a53681f25d 100644
      Disconnect( p_access );
  }
  
-@@ -625,8 +634,6 @@ static int Connect( stream_t *p_access )
+@@ -578,8 +587,6 @@ static int Connect( stream_t *p_access )
      free( p_sys->psz_icy_name );
      free( p_sys->psz_icy_title );
  
@@ -100,5 +100,5 @@ index 572db699d6..e1d262d535 100644
          p_auth->i_nonce = 0;
  
 -- 
-2.50.1 (Apple Git-155)
+2.54.0 (Apple Git-157)
 

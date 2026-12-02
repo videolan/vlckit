@@ -30,7 +30,7 @@ if [ -z "$MAKEFLAGS" ]; then
     MAKEFLAGS="-j$(sysctl -n machdep.cpu.core_count || nproc)";
 fi
 
-TESTEDHASH="f7caf7922" # libvlc hash that this version of VLCKit is build on
+TESTEDHASH="18011914a" # libvlc hash that this version of VLCKit is build on
 
 usage()
 {
