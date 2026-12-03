@@ -1,0 +1,25 @@
+From 7a43a48c25b31e92481b854f72a98a528d3c1cce Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Paul=20K=C3=BChne?= <fkuehne@videolan.org>
+Date: Thu, 3 Dec 2026 15:08:45 +0100
+Subject: [PATCH 6/6] package/apple: remove the UDP stream output module
+
+---
+ extras/package/apple/build.conf | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/extras/package/apple/build.conf b/extras/package/apple/build.conf
+index 6f2bd56864..f3789c032f 100644
+--- a/extras/package/apple/build.conf
++++ b/extras/package/apple/build.conf
+@@ -246,7 +246,7 @@ export VLC_MODULE_REMOVAL_LIST_BASE=(
+     vhs
+     demuxdump
+     fingerprinter
+-    access_output_udp
++    stream_out_udp
+     access_output_livehttp
+     rotate
+     stream_out_rtp
+-- 
+2.54.0 (Apple Git-157)
+
