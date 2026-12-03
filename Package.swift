@@ -4,10 +4,10 @@ import PackageDescription
 let package = Package(
     name: "VLCKit",
     platforms: [
-        .iOS(.v12),
-        .macOS(.v10_13),
-        .tvOS(.v12),
-        .watchOS("7.4"),
+        .iOS(.v15),
+        .macOS(.v12),
+        .tvOS(.v15),
+        .watchOS(.v8),
         .visionOS(.v1)
     ],
     products: [
@@ -16,8 +16,8 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "VLCKit",
-            url: "https://download.videolan.org/cocoapods/unstable/VLCKit-4.0-20261109-1916.zip",
-            checksum: "1fec7232f88e706f44d9a015133e08d742166eb2666cb44915c9f570bf339463"
+            url: "https://download.videolan.org/cocoapods/unstable/VLCKit-4.0-20261203-1741.zip",
+            checksum: "0b64fb3008c1a4d8d8733d96e3ac726522fc814a4f026a0b1ac94bbd7bb4533d"
         )
     ]
 )
