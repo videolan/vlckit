@@ -1,0 +1,71 @@
+From 3422061f14b79d3c3ee6ee59cb33cb3903712ece Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Paul=20K=C3=BChne?= <fkuehne@videolan.org>
+Date: Thu, 3 Dec 2026 11:42:40 +0100
+Subject: [PATCH 5/5] package/apple: link the static plugins with partial
+ linking
+
+---
+ extras/package/apple/build.sh | 25 +++++++++++++++----------
+ 1 file changed, 15 insertions(+), 10 deletions(-)
+
+diff --git a/extras/package/apple/build.sh b/extras/package/apple/build.sh
+index 69b6e8dc64..2f07e9db3f 100755
+--- a/extras/package/apple/build.sh
++++ b/extras/package/apple/build.sh
+@@ -797,7 +797,7 @@ fi
+ if [ "$VLC_BUILD_DYNAMIC" -gt "0" ]; then
+     VLC_CONFIG_OPTIONS+=( "--enable-shared" )
+ else
+-    VLC_CONFIG_OPTIONS+=( "--disable-shared" "--enable-static" )
++    VLC_CONFIG_OPTIONS+=( "--disable-shared" "--enable-static" "--enable-partial-linking" )
+ fi
+ 
+ if [ "$VLC_BUILD_EXTRA_CHECKS" -gt "0" ]; then
+@@ -873,13 +873,6 @@ elif [ "$VLC_HOST_OS" = "watchos" ]; then
+     VLC_MODULE_REMOVAL_LIST+=( "${VLC_MODULE_REMOVAL_LIST_WATCHOS[@]}" )
+ fi
+ 
+-for module in "${VLC_MODULE_REMOVAL_LIST[@]}"; do
+-    find "$VLC_INSTALL_DIR/lib/vlc/plugins" \
+-        -name "lib${module}_plugin.a" \
+-        -type f \
+-        -exec rm '{}' \;
+-done
+-
+ echo ""
+ 
+ ##########################################################
+@@ -899,8 +892,20 @@ touch "$VLC_STATIC_FILELIST_NAME"
+ 
+ VLC_PLUGINS_SYMBOL_LIST=()
+ 
++VLC_MODULES_LIST="${VLC_BUILD_DIR}/build/modules/vlc_modules_list"
++[ -f "$VLC_MODULES_LIST" ] \
++  || abort_err "Failed to find the VLC modules list '$VLC_MODULES_LIST'"
++
+ # Find all static plugins in build dir
+-while IFS=  read -r -d $'\0' plugin_path; do
++while IFS=': ' read -r plugin_name plugin_path; do
++    if [[ " ${VLC_MODULE_REMOVAL_LIST[*]} " == *" ${plugin_name%_plugin} "* ]]; then
++        continue
++    fi
++
++    plugin_path="${VLC_BUILD_DIR}/build/$(dirname "$plugin_path")/lib${plugin_name}.partial.a"
++    [ -f "$plugin_path" ] \
++      || abort_err "Failed to find partially linked plugin '$plugin_path'"
++
+     # Get module entry point symbol name (_vlc_entry__MODULEFULLNAME)
+     nm_symbol_output=( $(${VLC_HOST_NM} "$plugin_path" | grep _vlc_entry__) ) \
+       || abort_err "Failed to find module entry function in '$plugin_path'"
+@@ -910,7 +915,7 @@ while IFS=  read -r -d $'\0' plugin_path; do
+ 
+     echo "$plugin_path" >> "$VLC_STATIC_FILELIST_NAME"
+ 
+-done < <(find "$VLC_INSTALL_DIR/lib/vlc/plugins" -name "*.a" -print0)
++done < "$VLC_MODULES_LIST"
+ 
+ # Generate code with module list
+ VLC_STATIC_MODULELIST_NAME="static-module-list"
+-- 
+2.54.0 (Apple Git-157)
+
