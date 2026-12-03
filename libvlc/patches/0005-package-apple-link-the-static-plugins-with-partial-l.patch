@@ -1,4 +1,4 @@
-From 3422061f14b79d3c3ee6ee59cb33cb3903712ece Mon Sep 17 00:00:00 2001
+From 306f4da3398e8b705006ded6a4d00fe8fae069d6 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Felix=20Paul=20K=C3=BChne?= <fkuehne@videolan.org>
 Date: Thu, 3 Dec 2026 11:42:40 +0100
 Subject: [PATCH 5/5] package/apple: link the static plugins with partial
@@ -9,7 +9,7 @@ Subject: [PATCH 5/5] package/apple: link the static plugins with partial
  1 file changed, 15 insertions(+), 10 deletions(-)
 
 diff --git a/extras/package/apple/build.sh b/extras/package/apple/build.sh
-index 69b6e8dc64..2f07e9db3f 100755
+index 69b6e8dc64..78e302773a 100755
 --- a/extras/package/apple/build.sh
 +++ b/extras/package/apple/build.sh
 @@ -797,7 +797,7 @@ fi
@@ -17,7 +17,7 @@ index 69b6e8dc64..2f07e9db3f 100755
      VLC_CONFIG_OPTIONS+=( "--enable-shared" )
  else
 -    VLC_CONFIG_OPTIONS+=( "--disable-shared" "--enable-static" )
-+    VLC_CONFIG_OPTIONS+=( "--disable-shared" "--enable-static" "--enable-partial-linking" )
++    VLC_CONFIG_OPTIONS+=( "--disable-shared" "--enable-static" "--enable-partial-linking" "--disable-split-sections" )
  fi
  
  if [ "$VLC_BUILD_EXTRA_CHECKS" -gt "0" ]; then
