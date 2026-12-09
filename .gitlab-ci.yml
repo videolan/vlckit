@@ -75,7 +75,7 @@ dev-artifacts-VLCKit:
         - macos-xcode26
     stage: build
     rules:
-        - if: '$CI_PIPELINE_SOURCE == "push" && $CI_PROJECT_PATH == "videolan/VLCKit"'
+        - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_TAG == null && $CI_PROJECT_PATH == "videolan/VLCKit"'
     artifacts:
         paths:
             - ./*.zip
