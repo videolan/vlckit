@@ -80,15 +80,15 @@ dev-artifacts-VLCKit:
         paths:
             - ./*.zip
     script:
-        - ./compileAndBuildVLCKit.sh -f
+        - ./compileAndBuildVLCKit.sh -rf
         - rm -rf libvlc/vlc || true
-        - ./compileAndBuildVLCKit.sh -ft
+        - ./compileAndBuildVLCKit.sh -rft
         - rm -rf libvlc/vlc || true
-        - ./compileAndBuildVLCKit.sh -xf
+        - ./compileAndBuildVLCKit.sh -rxf
         - rm -rf libvlc/vlc || true
-        - ./compileAndBuildVLCKit.sh -fi
+        - ./compileAndBuildVLCKit.sh -rfi
         - rm -rf libvlc/vlc || true
-        - ./compileAndBuildVLCKit.sh -fw
+        - ./compileAndBuildVLCKit.sh -rfw
         - ./Packaging/create-distributable-package.sh -a -x -m -t -i -w -s
         - mv *.zip VLCKit-${VLC_VERSION}-`date +%Y%m%d-%H%M`.zip
         - rm -rf build/ || true
