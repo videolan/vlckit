@@ -1,0 +1,899 @@
+From 33aa784e3519472326bc5ac891f0bc4de7d4fcce Mon Sep 17 00:00:00 2001
+From: Diogo Simao Marques <dogo@videolabs.io>
+Date: Fri, 4 Dec 2026 15:12:12 +0100
+Subject: [PATCH 1/3] media_list_player: Keep the current item when
+ previous()/next() fails
+
+When previous() is called on the first item, or next() on the last one
+without looping, there is nothing to move to and the current item keeps
+playing, but its path was cleared. The following navigation then
+started over from the first item instead of moving on from the current
+one.
+
+Keep the current path when there is no item to move to.
+
+The test checks next() moves on from the current item after previous()
+failed at the start of the list.
+---
+ lib/media_list_player.c         | 16 ++++-----
+ test/libvlc/media_list_player.c | 60 +++++++++++++++++++++++++++++++--
+ 2 files changed, 65 insertions(+), 11 deletions(-)
+
+diff --git a/lib/media_list_player.c b/lib/media_list_player.c
+index ad583e7ce65..17bd1275fe1 100644
+--- a/lib/media_list_player.c
++++ b/lib/media_list_player.c
+@@ -780,20 +780,18 @@ static int set_relative_playlist_position_and_play(
+         bool b_loop = (p_mlp->e_playback_mode == libvlc_playback_mode_loop);
+ 
+         if (next)
+-        {
+             path = get_next_path(p_mlp, b_loop);
+-            new_media = set_current_playing_item(p_mlp, path);
+-        }
+         else
+-        {
+             path = get_previous_path(p_mlp, b_loop);
+-            new_media = set_current_playing_item(p_mlp, path);
++
++        if (path == NULL)
++        {
++            libvlc_media_list_unlock(p_mlp->p_mlist);
++            return -1;
+         }
+     }
+-    else
+-    {
+-        new_media = set_current_playing_item(p_mlp, path);
+-    }
++
++    new_media = set_current_playing_item(p_mlp, path);
+ 
+ #ifdef DEBUG_MEDIA_LIST_PLAYER
+     printf("Playing:");
+diff --git a/test/libvlc/media_list_player.c b/test/libvlc/media_list_player.c
+index 1a9f51b8c8f..f4cdbeba211 100644
+--- a/test/libvlc/media_list_player.c
++++ b/test/libvlc/media_list_player.c
+@@ -877,12 +877,67 @@ static void test_media_list_player_set_media_list_last_removed(const char** argv
+     libvlc_release (vlc);
+ }
+ 
++static void test_media_list_player_next_after_failed_previous(const char** argv, int argc)
++{
++    libvlc_instance_t *vlc;
++    libvlc_media_list_t *ml;
++    libvlc_media_list_player_t *mlp;
++
++    test_log ("Testing next() after previous() failed at the start of "
++              "the list\n");
++
++    vlc = libvlc_new (argc, argv);
++    assert (vlc != NULL);
++
++    ml = libvlc_media_list_new ();
++    assert (ml != NULL);
++
++    struct check_items_order_data check;
++    check_data_init(&check);
++
++    mlp = libvlc_media_list_player_new (vlc, &cbs, &check);
++    assert(mlp);
++
++    void *id0 = media_list_add_file_path(ml, LONG_SAMPLE);
++    void *id1 = media_list_add_file_path(ml, LONG_SAMPLE);
++
++    libvlc_media_list_player_set_media_list (mlp, ml);
++
++    int ret = libvlc_media_list_player_play_item (mlp, id0);
++    assert(ret == 0);
++    wait_item (&check, id0);
++
++    vlc_mutex_lock(&check.lock);
++    unsigned item_count_before = check.item_count;
++    vlc_mutex_unlock(&check.lock);
++
++    /* Nothing precedes id0: it keeps playing */
++    ret = libvlc_media_list_player_previous (mlp);
++    assert(ret == -1);
++
++    /* next() moves on from id0 instead of starting over with it */
++    ret = libvlc_media_list_player_next (mlp);
++    assert(ret == 0);
++    wait_item_count (&check, item_count_before + 1);
++
++    vlc_mutex_lock(&check.lock);
++    assert(check.current_item == id1);
++    vlc_mutex_unlock(&check.lock);
++
++    libvlc_media_list_player_stop_async (mlp);
++    wait_stopped (&check);
++
++    libvlc_media_list_player_release (mlp);
++    libvlc_media_list_release (ml);
++    libvlc_release (vlc);
++}
++
+ int main (void)
+ {
+     test_init();
+ 
+-    // There are 13 tests. And they take some times.
+-    alarm(13 * 5);
++    // There are 14 tests. And they take some times.
++    alarm(14 * 5);
+ 
+     test_media_list_player_pause_stop (test_defaults_args, test_defaults_nargs);
+     test_media_list_player_play_item_at_index (test_defaults_args, test_defaults_nargs);
+@@ -897,5 +952,6 @@ int main (void)
+     test_media_list_player_set_media_list_current_removed (test_defaults_args, test_defaults_nargs);
+     test_media_list_player_set_media_list_last_removed (test_defaults_args, test_defaults_nargs, libvlc_playback_mode_default);
+     test_media_list_player_set_media_list_last_removed (test_defaults_args, test_defaults_nargs, libvlc_playback_mode_loop);
++    test_media_list_player_next_after_failed_previous (test_defaults_args, test_defaults_nargs);
+     return 0;
+ }
+-- 
+GitLab
+
+
+From 6952c9af5b9a5e0e5fb9dbd5512d56aff8db9f6a Mon Sep 17 00:00:00 2001
+From: Diogo Simao Marques <dogo@videolabs.io>
+Date: Fri, 4 Dec 2026 16:51:08 +0100
+Subject: [PATCH 2/3] media_list_player: Hold the player lock when selecting an
+ item
+
+The current item path is written and read under the player lock
+everywhere, except in play_item() and play_item_at_index(), which
+replaced it under the media list lock only. This raced with play() and
+set_media_list(), which read it under the player lock only.
+
+Hold the player lock for the whole selection, taken before the media
+list lock as everywhere else.
+---
+ lib/media_list_player.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/lib/media_list_player.c b/lib/media_list_player.c
+index 17bd1275fe1..ef833507cba 100644
+--- a/lib/media_list_player.c
++++ b/lib/media_list_player.c
+@@ -694,6 +694,7 @@ libvlc_media_list_player_get_state(libvlc_media_list_player_t * p_mlp)
+  **************************************************************************/
+ int libvlc_media_list_player_play_item_at_index(libvlc_media_list_player_t * p_mlp, int i_index)
+ {
++    lock(p_mlp);
+     libvlc_media_list_lock(p_mlp->p_mlist);
+     libvlc_media_list_path_t path = libvlc_media_list_path_with_root_index(i_index);
+     libvlc_media_t *new_media = set_current_playing_item(p_mlp, path);
+@@ -702,6 +703,7 @@ int libvlc_media_list_player_play_item_at_index(libvlc_media_list_player_t * p_m
+     libvlc_media_player_set_media(p_mlp->p_mi, new_media);
+     libvlc_media_release(new_media);
+     libvlc_media_player_play(p_mlp->p_mi);
++    unlock(p_mlp);
+ 
+     return new_media ? 0 : -1;
+ }
+@@ -711,12 +713,14 @@ int libvlc_media_list_player_play_item_at_index(libvlc_media_list_player_t * p_m
+  **************************************************************************/
+ int libvlc_media_list_player_play_item(libvlc_media_list_player_t * p_mlp, libvlc_media_t * p_md)
+ {
++    lock(p_mlp);
+     libvlc_media_list_lock(p_mlp->p_mlist);
+     libvlc_media_list_path_t path = libvlc_media_list_path_of_item(p_mlp->p_mlist, p_md);
+     if (!path)
+     {
+         libvlc_printerr("Item not found in media list");
+         libvlc_media_list_unlock(p_mlp->p_mlist);
++        unlock(p_mlp);
+         return -1;
+     }
+ 
+@@ -726,6 +730,7 @@ int libvlc_media_list_player_play_item(libvlc_media_list_player_t * p_mlp, libvl
+     libvlc_media_player_set_media(p_mlp->p_mi, new_media);
+     libvlc_media_release(new_media);
+     libvlc_media_player_play(p_mlp->p_mi);
++    unlock(p_mlp);
+ 
+     return new_media ? 0 : -1;
+ }
+-- 
+GitLab
+
+
+From b1d5113c8548cbd260540bb9520ff6d3c34f2c80 Mon Sep 17 00:00:00 2001
+From: Diogo Simao Marques <dogo@videolabs.io>
+Date: Thu, 3 Dec 2026 14:32:24 +0100
+Subject: [PATCH 3/3] media_list_player: Update the next media on
+ set_playback_mode()
+
+The media list player queues the next media when the current one
+starts. Changing the playback mode during playback therefore had no
+effect until the following media: enabling repeat, for instance, still
+moved on to the next media instead of replaying the current one.
+
+Look the next media up again with the new mode and queue it instead.
+The current media is looked up again in the list, which may have been
+edited in the meantime. A selected media that has not started yet is
+kept: its next media is queued with the new mode once it starts.
+This takes the media list lock: like set_media_list(), it must not be
+called with that lock held.
+
+The tests check the queued media follows each mode change without
+interrupting playback and is the one played next, that switching to or
+from repeat during playback applies when it ends, that a mode change
+keeps a selected media that has not started yet, that the queued media
+stays right after an item before the current one is removed, and that
+repeat applies right away after previous() or next() found nothing to
+play.
+---
+ include/vlc/libvlc_media_list_player.h |   3 +
+ lib/media_list_player.c                |  51 ++-
+ test/libvlc/media_list_player.c        | 472 ++++++++++++++++++++++++-
+ 3 files changed, 520 insertions(+), 6 deletions(-)
+
+diff --git a/include/vlc/libvlc_media_list_player.h b/include/vlc/libvlc_media_list_player.h
+index 753ca800eef..f37dc5f2f56 100644
+--- a/include/vlc/libvlc_media_list_player.h
++++ b/include/vlc/libvlc_media_list_player.h
+@@ -229,6 +229,9 @@ int libvlc_media_list_player_previous(libvlc_media_list_player_t * p_mlp);
+  *
+  * \param p_mlp media list player instance
+  * \param e_mode playback mode specification
++ *
++ * \note the caller must not hold the lock of the player's media list
++ *       (libvlc_media_list_lock()) when calling this function.
+  */
+ LIBVLC_API
+ void libvlc_media_list_player_set_playback_mode(libvlc_media_list_player_t * p_mlp,
+diff --git a/lib/media_list_player.c b/lib/media_list_player.c
+index ef833507cba..ba507fe7709 100644
+--- a/lib/media_list_player.c
++++ b/lib/media_list_player.c
+@@ -63,6 +63,7 @@ struct libvlc_media_list_player_t
+     libvlc_media_list_t *       p_mlist;
+     libvlc_media_player_t *     p_mi;
+     libvlc_playback_mode_t      e_playback_mode;
++    bool                        b_selection_pending;
+ 
+     vlc_player_listener_id *    internal_listener;
+ 
+@@ -431,6 +432,7 @@ internal_player_media_changed(vlc_player_t *player, input_item_t *new_media,
+         free(p_mlp->current_playing_item_path);
+         p_mlp->current_playing_item_path = path;
+     }
++    p_mlp->b_selection_pending = false;
+ 
+     /* Find and set the next media */
+     libvlc_media_t *md = find_next_media_locked(p_mlp);
+@@ -449,6 +451,21 @@ internal_player_subitems_changed(vlc_player_t *player, input_item_t *media,
+     internal_player_media_changed(player, media, opaque);
+ }
+ 
++/**************************************************************************
++ *       set_media (private)
++ *
++ * Select the media to play. Until it starts, the player holds it as its next
++ * media: it must not be replaced in the meantime.
++ *
++ * Lock must be held.
++ **************************************************************************/
++static void
++set_media(libvlc_media_list_player_t * p_mlp, libvlc_media_t * p_md)
++{
++    p_mlp->b_selection_pending = p_md != NULL;
++    libvlc_media_player_set_media(p_mlp->p_mi, p_md);
++}
++
+ 
+ /*
+  * Public libvlc functions
+@@ -620,7 +637,7 @@ void libvlc_media_list_player_set_media_list(libvlc_media_list_player_t * p_mlp,
+             libvlc_media_list_unlock(p_mlp->p_mlist);
+ 
+             bool b_playing = libvlc_media_player_is_playing(p_mlp->p_mi);
+-            libvlc_media_player_set_media(p_mlp->p_mi, p_following_media);
++            set_media(p_mlp, p_following_media);
+             if (b_playing)
+                 libvlc_media_player_play(p_mlp->p_mi);
+         }
+@@ -700,7 +717,7 @@ int libvlc_media_list_player_play_item_at_index(libvlc_media_list_player_t * p_m
+     libvlc_media_t *new_media = set_current_playing_item(p_mlp, path);
+     libvlc_media_list_unlock(p_mlp->p_mlist);
+ 
+-    libvlc_media_player_set_media(p_mlp->p_mi, new_media);
++    set_media(p_mlp, new_media);
+     libvlc_media_release(new_media);
+     libvlc_media_player_play(p_mlp->p_mi);
+     unlock(p_mlp);
+@@ -727,7 +744,7 @@ int libvlc_media_list_player_play_item(libvlc_media_list_player_t * p_mlp, libvl
+     libvlc_media_t *new_media = set_current_playing_item(p_mlp, path);
+     libvlc_media_list_unlock(p_mlp->p_mlist);
+ 
+-    libvlc_media_player_set_media(p_mlp->p_mi, new_media);
++    set_media(p_mlp, new_media);
+     libvlc_media_release(new_media);
+     libvlc_media_player_play(p_mlp->p_mi);
+     unlock(p_mlp);
+@@ -746,6 +763,7 @@ static void stop(libvlc_media_list_player_t * p_mlp)
+ 
+     free(p_mlp->current_playing_item_path);
+     p_mlp->current_playing_item_path = NULL;
++    p_mlp->b_selection_pending = false;
+ }
+ 
+ /**************************************************************************
+@@ -808,7 +826,7 @@ static int set_relative_playlist_position_and_play(
+     if (!new_media)
+         return -1;
+ 
+-    libvlc_media_player_set_media(p_mlp->p_mi, new_media);
++    set_media(p_mlp, new_media);
+     libvlc_media_release(new_media);
+     libvlc_media_player_play(p_mlp->p_mi);
+ 
+@@ -846,5 +864,30 @@ void libvlc_media_list_player_set_playback_mode(
+ {
+     lock(p_mlp);
+     p_mlp->e_playback_mode = e_mode;
++
++    if (p_mlp->p_mlist != NULL && p_mlp->current_playing_item_path != NULL
++     && !p_mlp->b_selection_pending)
++    {
++        input_item_t *item = vlc_player_GetCurrentMedia(p_mlp->p_mi->player);
++
++        libvlc_media_list_lock(p_mlp->p_mlist);
++        libvlc_media_list_path_t path = item == NULL ? NULL :
++            libvlc_media_list_path_of_item(p_mlp->p_mlist,
++                                           input_item_GetLibvlcOwner(item));
++        if (path != NULL)
++        {
++            free(p_mlp->current_playing_item_path);
++            p_mlp->current_playing_item_path = path;
++
++            libvlc_media_t *md = find_next_media_locked(p_mlp);
++            libvlc_media_list_unlock(p_mlp->p_mlist);
++
++            libvlc_media_player_set_next_media(p_mlp->p_mi, md);
++            libvlc_media_release(md);
++        }
++        else
++            libvlc_media_list_unlock(p_mlp->p_mlist);
++    }
++
+     unlock(p_mlp);
+ }
+diff --git a/test/libvlc/media_list_player.c b/test/libvlc/media_list_player.c
+index f4cdbeba211..d5577965bc7 100644
+--- a/test/libvlc/media_list_player.c
++++ b/test/libvlc/media_list_player.c
+@@ -34,6 +34,7 @@ struct check_items_order_data {
+     vlc_mutex_t lock;
+     vlc_cond_t wait;
+     libvlc_state_t state;
++    unsigned state_count;
+     void *current_item;
+     unsigned item_count;
+ };
+@@ -52,6 +53,7 @@ static void check_data_init(struct check_items_order_data *check)
+     vlc_mutex_init(&check->lock);
+     vlc_cond_init(&check->wait);
+     check->state = libvlc_NothingSpecial;
++    check->state_count = 0;
+     check->current_item = NULL;
+     check->item_count = 0;
+ }
+@@ -88,6 +90,15 @@ static void wait_stopped(struct check_items_order_data *check)
+     vlc_mutex_unlock(&check->lock);
+ }
+ 
++static void wait_item_or_state_change(struct check_items_order_data *check,
++                                      unsigned item_count, unsigned state_count)
++{
++    vlc_mutex_lock(&check->lock);
++    while (check->item_count == item_count && check->state_count == state_count)
++        vlc_cond_wait(&check->wait, &check->lock);
++    vlc_mutex_unlock(&check->lock);
++}
++
+ static void on_media_changed(void *opaque, libvlc_media_t *md)
+ {
+     struct check_items_order_data *check = opaque;
+@@ -104,6 +115,7 @@ static void on_state_changed(void *opaque, libvlc_state_t state)
+     struct check_items_order_data *check = opaque;
+     vlc_mutex_lock(&check->lock);
+     check->state = state;
++    check->state_count++;
+     vlc_cond_signal(&check->wait);
+     vlc_mutex_unlock(&check->lock);
+ }
+@@ -403,6 +415,9 @@ static void test_media_list_player_play_item_at_index(const char** argv, int arg
+  * must control when the current media changes or ends, whatever the load. */
+ #define LONG_SAMPLE "mock://length=100000000"
+ 
++/* The mock only seeks media with tracks */
++#define LONG_SEEKABLE_SAMPLE "mock://audio_track_count=1;length=100000000"
++
+ static void test_media_list_player_set_media_list_while_playing(const char** argv, int argc)
+ {
+     libvlc_instance_t *vlc;
+@@ -877,6 +892,446 @@ static void test_media_list_player_set_media_list_last_removed(const char** argv
+     libvlc_release (vlc);
+ }
+ 
++static void check_next_media(libvlc_media_list_player_t *mlp, void *expected)
++{
++    libvlc_media_player_t *mp = libvlc_media_list_player_get_media_player (mlp);
++    libvlc_media_t *md = libvlc_media_player_get_next_media (mp);
++    assert(md == expected);
++    libvlc_media_release (md);
++    libvlc_media_player_release (mp);
++}
++
++static void seek_near_end(libvlc_media_list_player_t *mlp)
++{
++    libvlc_media_player_t *mp = libvlc_media_list_player_get_media_player (mlp);
++    /* LONG_SEEKABLE_SAMPLE lasts 100 s */
++    int ret = libvlc_media_player_set_time (mp, 99500000, false);
++    assert(ret == 0);
++    libvlc_media_player_release (mp);
++}
++
++/* Let the current media end and check the queued one plays next. The player
++ * stays playing when it moves to a queued media: a mode change that paused or
++ * stopped the current media would show up as a state change first. */
++static void play_queued_media(struct check_items_order_data *check,
++                              libvlc_media_list_player_t *mlp, void *expected)
++{
++    vlc_mutex_lock(&check->lock);
++    assert(check->state == libvlc_Playing);
++    unsigned item_count = check->item_count;
++    unsigned state_count = check->state_count;
++    vlc_mutex_unlock(&check->lock);
++
++    seek_near_end (mlp);
++    wait_item_or_state_change (check, item_count, state_count);
++
++    vlc_mutex_lock(&check->lock);
++    assert(check->state_count == state_count);
++    assert(check->current_item == expected);
++    assert(check->item_count == item_count + 1);
++    vlc_mutex_unlock(&check->lock);
++}
++
++static void test_media_list_player_set_playback_mode_while_playing(const char** argv, int argc)
++{
++    libvlc_instance_t *vlc;
++    libvlc_media_list_t *ml;
++    libvlc_media_list_player_t *mlp;
++
++    /* Each row sets the mode while the media at position plays, and gives the
++     * position of the media queued next (-1 for none). When the position
++     * changes, the queued media of the previous row is played. */
++    static const struct {
++        int position;
++        libvlc_playback_mode_t mode;
++        int next;
++    } rows[] = {
++        /* In the middle of the list */
++        { 1, libvlc_playback_mode_default, 2 },
++        { 1, libvlc_playback_mode_repeat, 1 },
++        { 1, libvlc_playback_mode_loop, 2 },
++        { 1, libvlc_playback_mode_repeat, 1 },
++        { 1, libvlc_playback_mode_default, 2 },
++        /* At the end of the list, where the modes differ the most */
++        { 2, libvlc_playback_mode_default, -1 },
++        { 2, libvlc_playback_mode_loop, 0 },
++        { 2, libvlc_playback_mode_repeat, 2 },
++        { 2, libvlc_playback_mode_default, -1 },
++        { 2, libvlc_playback_mode_loop, 0 },
++        { 2, libvlc_playback_mode_default, -1 },
++        { 2, libvlc_playback_mode_loop, 0 },
++    };
++    const size_t row_count = sizeof (rows) / sizeof (rows[0]);
++
++    test_log ("Testing set_playback_mode() while playing updates the "
++              "queued next media\n");
++
++    vlc = libvlc_new (argc, argv);
++    assert (vlc != NULL);
++
++    ml = libvlc_media_list_new ();
++    assert (ml != NULL);
++
++    struct check_items_order_data check;
++    check_data_init(&check);
++
++    mlp = libvlc_media_list_player_new (vlc, &cbs, &check);
++    assert(mlp);
++
++    void *ids[3];
++    for (size_t i = 0; i < 3; ++i)
++        ids[i] = media_list_add_file_path(ml, LONG_SEEKABLE_SAMPLE);
++
++    libvlc_media_list_player_set_media_list (mlp, ml);
++
++    int ret = libvlc_media_list_player_play_item (mlp, ids[rows[0].position]);
++    assert(ret == 0);
++    wait_item (&check, ids[rows[0].position]);
++    wait_playing (&check);
++
++    for (size_t i = 0; i < row_count; ++i)
++    {
++        if (i > 0 && rows[i].position != rows[i - 1].position)
++        {
++            assert(rows[i - 1].next == rows[i].position);
++            play_queued_media (&check, mlp, ids[rows[i].position]);
++        }
++
++        libvlc_media_list_player_set_playback_mode (mlp, rows[i].mode);
++        check_next_media (mlp, rows[i].next < 0 ? NULL : ids[rows[i].next]);
++    }
++
++    assert(rows[row_count - 1].next >= 0);
++    play_queued_media (&check, mlp, ids[rows[row_count - 1].next]);
++
++    libvlc_media_list_player_stop_async (mlp);
++    wait_stopped (&check);
++
++    libvlc_media_list_player_release (mlp);
++    libvlc_media_list_release (ml);
++    libvlc_release (vlc);
++}
++
++static void test_media_list_player_set_playback_mode_at_end(const char** argv, int argc,
++                                                            libvlc_playback_mode_t initial_mode,
++                                                            int position,
++                                                            libvlc_playback_mode_t mode,
++                                                            bool b_replay)
++{
++    libvlc_instance_t *vlc;
++    libvlc_media_list_t *ml;
++    libvlc_media_list_player_t *mlp;
++
++    test_log ("Testing set_playback_mode() while playing the media at "
++              "position %d %s it at its end\n", position,
++              b_replay ? "replays" : "stops after");
++
++    vlc = libvlc_new (argc, argv);
++    assert (vlc != NULL);
++
++    ml = libvlc_media_list_new ();
++    assert (ml != NULL);
++
++    struct check_items_order_data check;
++    check_data_init(&check);
++
++    mlp = libvlc_media_list_player_new (vlc, &cbs, &check);
++    assert(mlp);
++
++    libvlc_media_list_player_set_playback_mode (mlp, initial_mode);
++
++    void *ids[2];
++    for (size_t i = 0; i < 2; ++i)
++        ids[i] = media_list_add_file_path(ml, LONG_SEEKABLE_SAMPLE);
++
++    libvlc_media_list_player_set_media_list (mlp, ml);
++
++    int ret = libvlc_media_list_player_play_item (mlp, ids[position]);
++    assert(ret == 0);
++    wait_item (&check, ids[position]);
++    wait_playing (&check);
++
++    /* The next media was queued with the initial mode when it started */
++    libvlc_media_list_player_set_playback_mode (mlp, mode);
++
++    if (b_replay)
++        play_queued_media (&check, mlp, ids[position]);
++    else
++    {
++        vlc_mutex_lock(&check.lock);
++        unsigned item_count_before = check.item_count;
++        unsigned state_count_before = check.state_count;
++        vlc_mutex_unlock(&check.lock);
++
++        seek_near_end (mlp);
++        wait_item_or_state_change (&check, item_count_before, state_count_before);
++
++        vlc_mutex_lock(&check.lock);
++        assert(check.item_count == item_count_before);
++        vlc_mutex_unlock(&check.lock);
++
++        wait_stopped (&check);
++    }
++
++    libvlc_media_list_player_stop_async (mlp);
++    wait_stopped (&check);
++
++    libvlc_media_list_player_release (mlp);
++    libvlc_media_list_release (ml);
++    libvlc_release (vlc);
++}
++
++static void test_media_list_player_set_playback_mode_selection_pending(const char** argv, int argc)
++{
++    libvlc_instance_t *vlc;
++    libvlc_media_list_t *ml;
++    libvlc_media_list_player_t *mlp;
++
++    test_log ("Testing set_playback_mode() keeps a selected media that did "
++              "not start yet\n");
++
++    vlc = libvlc_new (argc, argv);
++    assert (vlc != NULL);
++
++    ml = libvlc_media_list_new ();
++    assert (ml != NULL);
++
++    struct check_items_order_data check;
++    check_data_init(&check);
++
++    mlp = libvlc_media_list_player_new (vlc, &cbs, &check);
++    assert(mlp);
++
++    void *id0 = media_list_add_file_path(ml, LONG_SAMPLE);
++    media_list_add_file_path(ml, LONG_SAMPLE);
++    void *id2 = media_list_add_file_path(ml, LONG_SAMPLE);
++
++    libvlc_media_list_player_set_media_list (mlp, ml);
++
++    int ret = libvlc_media_list_player_play_item (mlp, id0);
++    assert(ret == 0);
++    wait_item (&check, id0);
++
++    /* Holding the player lock keeps id0 stopping: id2 stays pending */
++    libvlc_media_player_t *mp = libvlc_media_list_player_get_media_player (mlp);
++    libvlc_media_player_lock (mp);
++
++    ret = libvlc_media_list_player_play_item (mlp, id2);
++    assert(ret == 0);
++    check_next_media (mlp, id2);
++
++    libvlc_media_list_player_set_playback_mode (mlp, libvlc_playback_mode_loop);
++    check_next_media (mlp, id2);
++
++    libvlc_media_player_unlock (mp);
++    libvlc_media_player_release (mp);
++
++    /* id2 starts, and its next media follows the new mode */
++    wait_item (&check, id2);
++    check_next_media (mlp, id0);
++
++    libvlc_media_list_player_stop_async (mlp);
++    wait_stopped (&check);
++
++    libvlc_media_list_player_release (mlp);
++    libvlc_media_list_release (ml);
++    libvlc_release (vlc);
++}
++
++static void test_media_list_player_set_playback_mode_after_removal(const char** argv, int argc)
++{
++    libvlc_instance_t *vlc;
++    libvlc_media_list_t *ml;
++    libvlc_media_list_player_t *mlp;
++
++    test_log ("Testing set_playback_mode() after removing an item before "
++              "the current one\n");
++
++    vlc = libvlc_new (argc, argv);
++    assert (vlc != NULL);
++
++    ml = libvlc_media_list_new ();
++    assert (ml != NULL);
++
++    struct check_items_order_data check;
++    check_data_init(&check);
++
++    mlp = libvlc_media_list_player_new (vlc, &cbs, &check);
++    assert(mlp);
++
++    media_list_add_file_path(ml, LONG_SAMPLE);
++    void *id1 = media_list_add_file_path(ml, LONG_SAMPLE);
++    void *id2 = media_list_add_file_path(ml, LONG_SAMPLE);
++    media_list_add_file_path(ml, LONG_SAMPLE);
++
++    libvlc_media_list_player_set_media_list (mlp, ml);
++
++    int ret = libvlc_media_list_player_play_item (mlp, id1);
++    assert(ret == 0);
++    wait_item (&check, id1);
++    check_next_media (mlp, id2);
++
++    /* id1 moves from index 1 to index 0 */
++    libvlc_media_list_lock (ml);
++    ret = libvlc_media_list_remove_index (ml, 0);
++    assert(ret == 0);
++    libvlc_media_list_unlock (ml);
++
++    libvlc_media_list_player_set_playback_mode (mlp, libvlc_playback_mode_loop);
++    check_next_media (mlp, id2);
++
++    vlc_mutex_lock(&check.lock);
++    assert(check.current_item == id1);
++    vlc_mutex_unlock(&check.lock);
++
++    libvlc_media_list_player_stop_async (mlp);
++    wait_stopped (&check);
++
++    libvlc_media_list_player_release (mlp);
++    libvlc_media_list_release (ml);
++    libvlc_release (vlc);
++}
++
++static void test_media_list_player_set_playback_mode_after_ancestor_removal(const char** argv, int argc)
++{
++    libvlc_instance_t *vlc;
++    libvlc_media_list_t *ml;
++    libvlc_media_list_player_t *mlp;
++
++    test_log ("Testing set_playback_mode() after removing an item before "
++              "the node of the current one\n");
++
++    vlc = libvlc_new (argc, argv);
++    assert (vlc != NULL);
++
++    ml = libvlc_media_list_new ();
++    assert (ml != NULL);
++
++    struct check_items_order_data check;
++    check_data_init(&check);
++
++    mlp = libvlc_media_list_player_new (vlc, &cbs, &check);
++    assert(mlp);
++
++    media_list_add_file_path(ml, LONG_SAMPLE);
++    void *node = media_list_add_file_path(ml,
++                                "mock://node_count=2;length=100000000");
++
++    libvlc_media_list_player_set_media_list (mlp, ml);
++
++    int ret = libvlc_media_list_player_play_item (mlp, node);
++    assert(ret == 0);
++    wait_item (&check, node);
++
++    vlc_mutex_lock(&check.lock);
++    unsigned item_count = check.item_count;
++    vlc_mutex_unlock(&check.lock);
++
++    /* The node ends once its sub media are added: the first one plays */
++    wait_item_count (&check, item_count + 1);
++
++    libvlc_media_list_t *subitems = libvlc_media_subitems (node);
++    assert(subitems != NULL);
++    libvlc_media_list_lock (subitems);
++    assert(libvlc_media_list_count (subitems) == 2);
++    libvlc_media_t *id = libvlc_media_list_item_at_index (subitems, 0);
++    libvlc_media_t *id_next = libvlc_media_list_item_at_index (subitems, 1);
++    libvlc_media_list_unlock (subitems);
++    libvlc_media_list_release (subitems);
++
++    vlc_mutex_lock(&check.lock);
++    assert(check.current_item == id);
++    vlc_mutex_unlock(&check.lock);
++    check_next_media (mlp, id_next);
++
++    /* The node moves from index 1 to index 0: the saved path [1, 0] now
++     * names an item out of the list */
++    libvlc_media_list_lock (ml);
++    ret = libvlc_media_list_remove_index (ml, 0);
++    assert(ret == 0);
++    libvlc_media_list_unlock (ml);
++
++    libvlc_media_list_player_set_playback_mode (mlp, libvlc_playback_mode_loop);
++    check_next_media (mlp, id_next);
++
++    vlc_mutex_lock(&check.lock);
++    assert(check.current_item == id);
++    vlc_mutex_unlock(&check.lock);
++
++    libvlc_media_release (id);
++    libvlc_media_release (id_next);
++
++    libvlc_media_list_player_stop_async (mlp);
++    wait_stopped (&check);
++
++    libvlc_media_list_player_release (mlp);
++    libvlc_media_list_release (ml);
++    libvlc_release (vlc);
++}
++
++static void test_media_list_player_set_playback_mode_after_failed_move(const char** argv, int argc)
++{
++    libvlc_instance_t *vlc;
++    libvlc_media_list_t *ml;
++    libvlc_media_list_player_t *mlp;
++
++    test_log ("Testing set_playback_mode() after previous() or next() found "
++              "nothing to play\n");
++
++    vlc = libvlc_new (argc, argv);
++    assert (vlc != NULL);
++
++    ml = libvlc_media_list_new ();
++    assert (ml != NULL);
++
++    struct check_items_order_data check;
++    check_data_init(&check);
++
++    mlp = libvlc_media_list_player_new (vlc, &cbs, &check);
++    assert(mlp);
++
++    void *id0 = media_list_add_file_path(ml, LONG_SAMPLE);
++    void *id1 = media_list_add_file_path(ml, LONG_SAMPLE);
++
++    libvlc_media_list_player_set_media_list (mlp, ml);
++
++    /* previous() at the start of the list */
++    int ret = libvlc_media_list_player_play_item (mlp, id0);
++    assert(ret == 0);
++    wait_item (&check, id0);
++    check_next_media (mlp, id1);
++
++    ret = libvlc_media_list_player_previous (mlp);
++    assert(ret == -1);
++
++    libvlc_media_list_player_set_playback_mode (mlp, libvlc_playback_mode_repeat);
++    check_next_media (mlp, id0);
++
++    /* next() at the end of the list */
++    libvlc_media_list_player_set_playback_mode (mlp, libvlc_playback_mode_default);
++    ret = libvlc_media_list_player_play_item (mlp, id1);
++    assert(ret == 0);
++    wait_item (&check, id1);
++    check_next_media (mlp, NULL);
++
++    ret = libvlc_media_list_player_next (mlp);
++    assert(ret == -1);
++
++    libvlc_media_list_player_set_playback_mode (mlp, libvlc_playback_mode_repeat);
++    check_next_media (mlp, id1);
++
++    vlc_mutex_lock(&check.lock);
++    assert(check.current_item == id1);
++    vlc_mutex_unlock(&check.lock);
++
++    libvlc_media_list_player_stop_async (mlp);
++    wait_stopped (&check);
++
++    libvlc_media_list_player_release (mlp);
++    libvlc_media_list_release (ml);
++    libvlc_release (vlc);
++}
++
+ static void test_media_list_player_next_after_failed_previous(const char** argv, int argc)
+ {
+     libvlc_instance_t *vlc;
+@@ -936,8 +1391,8 @@ int main (void)
+ {
+     test_init();
+ 
+-    // There are 14 tests. And they take some times.
+-    alarm(14 * 5);
++    // There are 21 tests. And they take some times.
++    alarm(21 * 5);
+ 
+     test_media_list_player_pause_stop (test_defaults_args, test_defaults_nargs);
+     test_media_list_player_play_item_at_index (test_defaults_args, test_defaults_nargs);
+@@ -952,6 +1407,19 @@ int main (void)
+     test_media_list_player_set_media_list_current_removed (test_defaults_args, test_defaults_nargs);
+     test_media_list_player_set_media_list_last_removed (test_defaults_args, test_defaults_nargs, libvlc_playback_mode_default);
+     test_media_list_player_set_media_list_last_removed (test_defaults_args, test_defaults_nargs, libvlc_playback_mode_loop);
++    test_media_list_player_set_playback_mode_while_playing (test_defaults_args, test_defaults_nargs);
++    /* Switching to repeat replaces the queued second media */
++    test_media_list_player_set_playback_mode_at_end (test_defaults_args, test_defaults_nargs,
++                                                     libvlc_playback_mode_default, 0,
++                                                     libvlc_playback_mode_repeat, true);
++    /* Leaving repeat on the last media leaves nothing queued */
++    test_media_list_player_set_playback_mode_at_end (test_defaults_args, test_defaults_nargs,
++                                                     libvlc_playback_mode_repeat, 1,
++                                                     libvlc_playback_mode_default, false);
++    test_media_list_player_set_playback_mode_selection_pending (test_defaults_args, test_defaults_nargs);
++    test_media_list_player_set_playback_mode_after_removal (test_defaults_args, test_defaults_nargs);
++    test_media_list_player_set_playback_mode_after_ancestor_removal (test_defaults_args, test_defaults_nargs);
++    test_media_list_player_set_playback_mode_after_failed_move (test_defaults_args, test_defaults_nargs);
+     test_media_list_player_next_after_failed_previous (test_defaults_args, test_defaults_nargs);
+     return 0;
+ }
+-- 
+GitLab
+
