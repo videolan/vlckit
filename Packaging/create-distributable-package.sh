@@ -141,7 +141,7 @@ spushd ${root}
 if [ "$MACOS" = "yes" ]; then
     if [ ! -e "build/macOS/VLCKit.xcframework" ]; then
         info "VLCKit for macOS not found for distribution, creating... this will take long"
-        ./compileAndBuildVLCKit.sh -x -f
+        ./compileAndBuildVLCKit.sh -r -x -f
     fi
     dsymfolder=$BUILD_DIR/VLCKit-macosx.xcarchive/dSYMs/VLCKit.framework.dSYM
     frameworks="$frameworks -framework $BUILD_DIR/VLCKit-macosx.xcarchive/Products/Library/Frameworks/VLCKit.framework -debug-symbols $dsymfolder"
@@ -149,7 +149,7 @@ fi
 if [ "$TVOS" = "yes" ]; then
     if [ ! -e "build/tvOS/VLCKit.xcframework" ]; then
         info "VLCKit for tvOS not found for distribution, creating... this will take long"
-        ./compileAndBuildVLCKit.sh -f -t
+        ./compileAndBuildVLCKit.sh -r -f -t
     fi
     dsymfolder=$BUILD_DIR/VLCKit-appletvsimulator.xcarchive/dSYMs/VLCKit.framework.dSYM
     frameworks="$frameworks -framework $BUILD_DIR/VLCKit-appletvsimulator.xcarchive/Products/Library/Frameworks/VLCKit.framework -debug-symbols $dsymfolder"
@@ -159,7 +159,7 @@ fi
 if [ "$IOS" = "yes" ]; then
     if [ ! -e "build/iOS/VLCKit.xcframework" ]; then
         info "VLCKit for iOS not found for distribution, creating... this will take long"
-        ./compileAndBuildVLCKit.sh -f
+        ./compileAndBuildVLCKit.sh -r -f
     fi
     dsymfolder=$BUILD_DIR/VLCKit-iphonesimulator.xcarchive/dSYMs/VLCKit.framework.dSYM
     frameworks="$frameworks -framework $BUILD_DIR/VLCKit-iphonesimulator.xcarchive/Products/Library/Frameworks/VLCKit.framework -debug-symbols $dsymfolder"
@@ -169,7 +169,7 @@ fi
 if [ "$XROS" = "yes" ]; then
     if [ ! -e "build/xrOS/VLCKit.xcframework" ]; then
         info "VLCKit for xrOS not found for distribution, creating... this will take long"
-        ./compileAndBuildVLCKit.sh -i -f
+        ./compileAndBuildVLCKit.sh -r -i -f
     fi
     dsymfolder=$BUILD_DIR/VLCKit-xrsimulator.xcarchive/dSYMs/VLCKit.framework.dSYM
     frameworks="$frameworks -framework $BUILD_DIR/VLCKit-xrsimulator.xcarchive/Products/Library/Frameworks/VLCKit.framework -debug-symbols $dsymfolder"
@@ -179,7 +179,7 @@ fi
 if [ "$WATCHOS" = "yes" ]; then
     if [ ! -e "build/watchOS/VLCKit.xcframework" ]; then
         info "VLCKit for xrOS not found for distribution, creating... this will take long"
-        ./compileAndBuildVLCKit.sh -w -f
+        ./compileAndBuildVLCKit.sh -r -w -f
     fi
     dsymfolder=$BUILD_DIR/VLCKit-watchsimulator.xcarchive/dSYMs/VLCKit.framework.dSYM
     frameworks="$frameworks -framework $BUILD_DIR/VLCKit-watchsimulator.xcarchive/Products/Library/Frameworks/VLCKit.framework -debug-symbols $dsymfolder"
