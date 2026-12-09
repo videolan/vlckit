@@ -1,0 +1,32 @@
+From 6d688e08f7dc74c4f99897d448b5d05ffef3c54d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Paul=20K=C3=BChne?= <fkuehne@videolan.org>
+Date: Wed, 9 Dec 2026 17:18:54 +0100
+Subject: [PATCH] package/apple: disable OpenCV
+
+---
+ extras/package/apple/build.conf | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/extras/package/apple/build.conf b/extras/package/apple/build.conf
+index f3789c032f..274f97a02f 100644
+--- a/extras/package/apple/build.conf
++++ b/extras/package/apple/build.conf
+@@ -72,6 +72,7 @@ export VLC_CONTRIB_OPTIONS_BASE=(
+     --enable-taglib
+     --disable-medialibrary
+     --disable-decklink
++    --disable-opencv4
+ )
+ 
+ # Additional contrib bootstrap options for macOS
+@@ -155,6 +156,7 @@ export VLC_CONFIG_OPTIONS_BASE=(
+     --disable-sparkle
+     --disable-addonmanagermodules
+     --disable-mad
++    --disable-opencv
+ )
+ 
+ # Additional configure options for macOS
+-- 
+2.54.0 (Apple Git-157)
+
