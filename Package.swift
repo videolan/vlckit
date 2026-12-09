@@ -16,8 +16,8 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "VLCKit",
-            url: "https://download.videolan.org/cocoapods/unstable/VLCKit-4.0-20261203-1741.zip",
-            checksum: "0b64fb3008c1a4d8d8733d96e3ac726522fc814a4f026a0b1ac94bbd7bb4533d"
+            url: "https://download.videolan.org/cocoapods/unstable/VLCKit-4.0-20261209-2142.zip",
+            checksum: "d24dd8461168aa5a6e5f5248b0d21bd6dcf91345115c966da2edb19c8c480aa5"
         )
     ]
 )
