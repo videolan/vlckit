@@ -1,0 +1,29 @@
+From 8de9ccbb0284eb99fa7d0292737148d48083fcbf Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Paul=20K=C3=BChne?= <fkuehne@videolan.org>
+Date: Sun, 13 Dec 2026 12:13:42 +0100
+Subject: [PATCH] access/smb2: index the share list with LIBSMB2_SRVSVC_V2
+
+Regression from d9d5ec0beaf7
+---
+ modules/access/smb2.c | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/modules/access/smb2.c b/modules/access/smb2.c
+index f0e004b174a..1e0739dc6cb 100644
+--- a/modules/access/smb2.c
++++ b/modules/access/smb2.c
+@@ -514,8 +514,9 @@ ShareEnum(stream_t *access, input_item_node_t *p_node)
+          iinfo < ctr_count && ret == VLC_SUCCESS; ++iinfo)
+     {
+ #if defined(LIBSMB2_SRVSVC_V2)
+-        const char *name = ctr->netname;
+-        uint32_t type = ctr->type;
++        struct smb2_share_info_1 *info = &ctr[iinfo];
++        const char *name = info->netname;
++        uint32_t type = info->type;
+ #elif defined(LIBSMB2_SHARE_ENUM_V2)
+        struct srvsvc_SHARE_INFO_1 *info = &ctr->Buffer->share_info_1[iinfo];
+        const char *name = info->netname.utf8;
+-- 
+GitLab
+
