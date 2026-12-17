@@ -1,0 +1,34 @@
+From de49cd43cbc18701a0436204fd13178846f67d7e Mon Sep 17 00:00:00 2001
+From: Maxime Chapelet <umxprime@videolabs.io>
+Date: Thu, 17 Dec 2026 00:45:30 +0100
+Subject: [PATCH] vout: apple: flush the display layer whenever it has failed
+
+---
+ modules/video_output/apple/VLCSampleBufferDisplay.m | 11 ++---------
+ 1 file changed, 2 insertions(+), 9 deletions(-)
+
+diff --git a/modules/video_output/apple/VLCSampleBufferDisplay.m b/modules/video_output/apple/VLCSampleBufferDisplay.m
+index cd5bf14f5ff..6aef24166f9 100644
+--- a/modules/video_output/apple/VLCSampleBufferDisplay.m
++++ b/modules/video_output/apple/VLCSampleBufferDisplay.m
+@@ -1366,15 +1366,8 @@ API_AVAILABLE(tvos(17.0), visionos(1.0))
+         if (displayLayer.status != AVQueuedSampleBufferRenderingStatusFailed)
+             return;
+ 
+-        /* only a failure caused by revoked decoder resources is recoverable */
+-        if (@available(iOS 14.0, tvOS 14.0, macOS 11.0, *)) {
+-            if (!displayLayer.requiresFlushToResumeDecoding) {
+-                msg_Err(_vd, "display layer failed permanently: %s",
+-                        displayLayer.error.localizedDescription.UTF8String);
+-                return;
+-            }
+-        }
+-
++        msg_Warn(_vd, "display layer failed, flushing: %s",
++                 displayLayer.error.localizedDescription.UTF8String);
+         [displayLayer flush];
+     }
+ }
+-- 
+GitLab
+
