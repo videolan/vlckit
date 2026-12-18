@@ -952,6 +952,11 @@ static const struct libvlc_media_player_cbs VLCMediaPlayerCallbacks = {
     libvlc_video_set_crop_ratio(_playerInstance, numerator, denominator);
 }
 
+- (void)setCropWindowWithX:(unsigned int)x y:(unsigned int)y width:(unsigned int)width height:(unsigned int)height
+{
+    libvlc_video_set_crop_window(_playerInstance, x, y, width, height);
+}
+
 - (void)setVideoAspectRatio:(nullable NSString *)videoAspectRatio
 {
     libvlc_video_set_aspect_ratio(_playerInstance, videoAspectRatio.UTF8String);

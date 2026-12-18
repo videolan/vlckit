@@ -373,6 +373,22 @@ OBJC_VISIBLE
 - (void)setCropRatioWithNumerator:(unsigned int)numerator denominator:(unsigned int)denominator;
 
 /**
+ * Show only a sub-rectangle of the video, scaled to fit the drawable whose
+ * dimensions stay unchanged. Use this to zoom and pan, e.g. from a pinch
+ * gesture: the video output samples the full resolution picture.
+ *
+ * Overrides a crop ratio set before. To unset, set a crop ratio with zero as
+ * denominator.
+ *
+ * \param x leftmost sample column of the crop window
+ * \param y topmost sample row of the crop window
+ * \param width sample width of the crop window, must not be zero
+ * \param height sample height of the crop window, must not be zero
+ * \note coordinates are in samples of the decoded video, see videoSize
+ */
+- (void)setCropWindowWithX:(unsigned int)x y:(unsigned int)y width:(unsigned int)width height:(unsigned int)height;
+
+/**
  * Set/Get the current video scaling factor.
  * That is the ratio of the number of pixels on
  * screen to the number of pixels in the original decoded video in each
