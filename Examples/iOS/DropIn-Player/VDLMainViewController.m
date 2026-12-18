@@ -7,7 +7,7 @@
 //
 
 #import "VDLMainViewController.h"
-#import "VDLAppDelegate.h"
+#import "VDLPlaybackViewController.h"
 
 @interface VDLMainViewController ()
 
@@ -32,8 +32,12 @@
 
 - (IBAction)startPlayback:(id)sender
 {
-    VDLAppDelegate *appDelegate = (VDLAppDelegate *)[UIApplication sharedApplication].delegate;
-    [appDelegate playStreamFromURL:[NSURL URLWithString:@"file:///Users/fkuehne/Downloads/Alice.m4v"]];
+    VDLPlaybackViewController *playbackViewController = [[VDLPlaybackViewController alloc] initWithNibName:nil bundle:nil];
+    [playbackViewController playMediaFromURL:[NSURL URLWithString:@""]];
+
+    UINavigationController *navCon = [[UINavigationController alloc] initWithRootViewController:playbackViewController];
+    navCon.modalPresentationStyle = UIModalPresentationFullScreen;
+    [self presentViewController:navCon animated:YES completion:nil];
 }
 
 - (void)didReceiveMemoryWarning

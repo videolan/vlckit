@@ -11,6 +11,7 @@
 		7D11B36C183BA71600FF0D25 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7D11B36B183BA71600FF0D25 /* Foundation.framework */; };
 		7DB6E131285A1CE3004EAF04 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7DEBFE80183BF0AA00BC53D5 /* AVFoundation.framework */; };
 		7DE649C230D5949E00BE177F /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7D11B36D183BA71600FF0D25 /* CoreGraphics.framework */; };
+		7DE649C530D5959600BE177F /* VDLSceneDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DE649C430D5959600BE177F /* VDLSceneDelegate.m */; };
 		7DEBFE68183BEA9E00BC53D5 /* VDLAppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DEBFE65183BEA9E00BC53D5 /* VDLAppDelegate.m */; };
 		7DEBFE69183BEA9E00BC53D5 /* VDLPlaybackViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DEBFE67183BEA9E00BC53D5 /* VDLPlaybackViewController.m */; };
 		7DEBFE6D183BEAB500BC53D5 /* VDLPlaybackViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7DEBFE6B183BEAB500BC53D5 /* VDLPlaybackViewController.xib */; };
@@ -40,6 +41,8 @@
 		7D8745BE183BAC1200FD09E0 /* CoreText.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreText.framework; path = System/Library/Frameworks/CoreText.framework; sourceTree = SDKROOT; };
 		7D8745C6183BACAE00FD09E0 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
 		7DBC87FC1FE2C0BD002A5ADC /* CoreImage.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreImage.framework; path = System/Library/Frameworks/CoreImage.framework; sourceTree = SDKROOT; };
+		7DE649C330D5959600BE177F /* VDLSceneDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = VDLSceneDelegate.h; path = "Dropin-Player/VDLSceneDelegate.h"; sourceTree = SOURCE_ROOT; };
+		7DE649C430D5959600BE177F /* VDLSceneDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = VDLSceneDelegate.m; path = "Dropin-Player/VDLSceneDelegate.m"; sourceTree = SOURCE_ROOT; };
 		7DEBFE64183BEA9E00BC53D5 /* VDLAppDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = VDLAppDelegate.h; path = "Dropin-Player/VDLAppDelegate.h"; sourceTree = SOURCE_ROOT; };
 		7DEBFE65183BEA9E00BC53D5 /* VDLAppDelegate.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = VDLAppDelegate.m; path = "Dropin-Player/VDLAppDelegate.m"; sourceTree = SOURCE_ROOT; };
 		7DEBFE66183BEA9E00BC53D5 /* VDLPlaybackViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = VDLPlaybackViewController.h; path = "Dropin-Player/VDLPlaybackViewController.h"; sourceTree = SOURCE_ROOT; };
@@ -124,6 +127,8 @@
 			children = (
 				7DEBFE64183BEA9E00BC53D5 /* VDLAppDelegate.h */,
 				7DEBFE65183BEA9E00BC53D5 /* VDLAppDelegate.m */,
+				7DE649C330D5959600BE177F /* VDLSceneDelegate.h */,
+				7DE649C430D5959600BE177F /* VDLSceneDelegate.m */,
 				7DEBFE82183BFC6300BC53D5 /* VDLMainViewController.h */,
 				7DEBFE83183BFC6300BC53D5 /* VDLMainViewController.m */,
 				7DEBFE84183BFC6300BC53D5 /* VDLMainViewController.xib */,
@@ -223,6 +228,7 @@
 				7DEBFE68183BEA9E00BC53D5 /* VDLAppDelegate.m in Sources */,
 				7DEBFE7B183BEAD500BC53D5 /* main.m in Sources */,
 				7DEBFE69183BEA9E00BC53D5 /* VDLPlaybackViewController.m in Sources */,
+				7DE649C530D5959600BE177F /* VDLSceneDelegate.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

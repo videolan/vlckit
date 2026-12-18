@@ -25,14 +25,6 @@
 
 #import <UIKit/UIKit.h>
 
-@class VDLMainViewController;
-
 @interface VDLAppDelegate : UIResponder <UIApplicationDelegate>
-
-@property (strong, nonatomic) UIWindow *window;
-
-@property (strong, nonatomic) VDLMainViewController *viewController;
-
-- (void)playStreamFromURL:(NSURL *)url;
 
 @end
