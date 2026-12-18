@@ -53,8 +53,6 @@
 
 #if TARGET_OS_OSX
 #import <VLCKit/VLCTranscoder.h>
-#import <VLCKit/VLCStreamOutput.h>
-#import <VLCKit/VLCStreamSession.h>
 #import <VLCKit/VLCVideoLayer.h>
 #import <VLCKit/VLCVideoView.h>
 #import <VLCKit/VLCRendererDiscoverer.h>

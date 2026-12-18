@@ -23,9 +23,6 @@
  *****************************************************************************/
 
 #import <VLCLibrary.h>
-#if !TARGET_OS_IPHONE
-#import <VLCStreamOutput.h>
-#endif // !TARGET_OS_IPHONE
 #import <VLCMediaPlayer.h>
 #import <VLCMediaList.h>
 #import <VLCMedia.h>
@@ -195,15 +192,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 @end
 #endif // !TARGET_OS_TV
-/**
- * TODO: Documentation
- */
-#if !TARGET_OS_IPHONE
-@interface VLCStreamOutput (LibVLCBridge)
-- (NSString *)representedLibVLCOptions;
-@end
-#endif
-
 
 /**
  * Bridges functionality between libvlc and VLCMediaTrack implementation.
