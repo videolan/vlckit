@@ -27,7 +27,7 @@
 #import <AVFoundation/AVFoundation.h>
 #import <VLCKit/VLCKit.h>
 
-@interface VDLPlaybackViewController () <UIGestureRecognizerDelegate, UIActionSheetDelegate, VLCMediaPlayerDelegate>
+@interface VDLPlaybackViewController () <UIGestureRecognizerDelegate, UIActionSheetDelegate, UINavigationBarDelegate, VLCMediaPlayerDelegate>
 {
     VLCMediaPlayer *_mediaplayer;
     BOOL _setPosition;
@@ -51,7 +51,6 @@
     [super viewDidLoad];
 
     /* fix-up UI */
-    self.wantsFullScreenLayout = YES;
     [[UIApplication sharedApplication] setStatusBarStyle:UIStatusBarStyleLightContent];
 
     /* we want to influence the system volume */
@@ -61,9 +60,6 @@
     _aspectRatios = @[@"DEFAULT", @"FILL_TO_SCREEN", @"4:3", @"16:9", @"16:10", @"2.21:1"];
 
     /* fix-up the UI */
-    CGRect rect = self.toolbar.frame;
-    rect.size.height += 20.;
-    self.toolbar.frame = rect;
     [self.timeDisplay setTitle:@"" forState:UIControlStateNormal];
 
     /* this looks a bit weird, but let's try to support iOS 5 */
@@ -88,6 +84,11 @@
     [self.view addGestureRecognizer:pinchRecognizer];
     UIPanGestureRecognizer *panRecognizer = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(handlePan:)];
     [self.view addGestureRecognizer:panRecognizer];
+}
+
+- (UIBarPosition)positionForBar:(id<UIBarPositioning>)bar
+{
+    return UIBarPositionTopAttached;
 }
 
 - (void)playMediaFromURL:(NSURL*)theURL
