@@ -823,17 +823,6 @@ typedef NS_ENUM(unsigned, VLCAudioMixMode)
 - (void)fastForwardAtRate:(float)rate;
 
 /**
- * Rewinds through the feed at the standard 1x rate.
- */
-- (void)rewind;
-
-/**
- * Rewinds through the feed at the rate specified.
- * \param rate Rate at which the feed should be fast rewound.
- */
-- (void)rewindAtRate:(float)rate;
-
-/**
  * Jumps in current stream if seeking is supported.
  * \param offset interval requested from current time, in milliseconds.
  */

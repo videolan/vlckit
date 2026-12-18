@@ -1636,16 +1636,6 @@ static const struct libvlc_media_player_cbs VLCMediaPlayerCallbacks = {
     [self setRate:rate];
 }
 
-- (void)rewind
-{
-    [self rewindAtRate: 2.0];
-}
-
-- (void)rewindAtRate:(float)rate
-{
-    [self setRate: -rate];
-}
-
 - (void)jumpWithOffset:(int)interval {
     [self jumpWithOffset:interval completion:nil];
 }

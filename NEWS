@@ -21,6 +21,8 @@ Version 4.0.0:
 - fully exposed libvlc C API
 - Use NSDateComponents API for VLCTime.verboseStringValue
 - added crop window API to zoom and pan the video at full source quality
+- removed VLCMediaPlayer's rewind and rewindAtRate: as libvlc rejects
+  negative rates for regular files and streams
 
 Version 3.5.0:
 --------------
