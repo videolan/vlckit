@@ -34,6 +34,8 @@
     BOOL _displayRemainingTime;
     int _currentAspectRatioMask;
     NSArray *_aspectRatios;
+    CGFloat _zoomScale;
+    CGPoint _zoomCenter;
     UIActionSheet *_audiotrackActionSheet;
     UIActionSheet *_subtitleActionSheet;
     NSURL *_url;
@@ -81,6 +83,11 @@
     UITapGestureRecognizer *tapOnVideoRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(toggleControlsVisible)];
     tapOnVideoRecognizer.delegate = self;
     [self.view addGestureRecognizer:tapOnVideoRecognizer];
+
+    UIPinchGestureRecognizer *pinchRecognizer = [[UIPinchGestureRecognizer alloc] initWithTarget:self action:@selector(handlePinch:)];
+    [self.view addGestureRecognizer:pinchRecognizer];
+    UIPanGestureRecognizer *panRecognizer = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(handlePan:)];
+    [self.view addGestureRecognizer:panRecognizer];
 }
 
 - (void)playMediaFromURL:(NSURL*)theURL
@@ -111,6 +118,8 @@
     _mediaplayer = [[VLCMediaPlayer alloc] init];
     _mediaplayer.delegate = self;
     _mediaplayer.drawable = self.movieView;
+    _zoomScale = 1.;
+    _zoomCenter = CGPointMake(.5, .5);
 
     /* enable debug logging from libvlc here */
     VLCConsoleLogger *consoleLogger = [[VLCConsoleLogger alloc] init];
@@ -272,6 +281,9 @@
 {
     [self _resetIdleTimer];
 
+    _zoomScale = 1.;
+    _zoomCenter = CGPointMake(.5, .5);
+
     NSUInteger count = [_aspectRatios count];
 
     if (_currentAspectRatioMask + 1 > count - 1) {
@@ -307,6 +319,54 @@
         _mediaplayer.videoAspectRatio = _aspectRatios[_currentAspectRatioMask];
         NSLog(@"crop switched to %@", _aspectRatios[_currentAspectRatioMask]);
     }
+}
+
+- (void)handlePinch:(UIPinchGestureRecognizer *)recognizer
+{
+    CGFloat previousScale = _zoomScale;
+    _zoomScale = MIN(MAX(_zoomScale * recognizer.scale, 1.), 8.);
+    recognizer.scale = 1.;
+
+    if (_zoomScale != previousScale)
+        [self _applyZoom];
+}
+
+- (void)handlePan:(UIPanGestureRecognizer *)recognizer
+{
+    CGSize videoSize = _mediaplayer.videoSize;
+    CGSize viewSize = self.movieView.bounds.size;
+    if (_zoomScale <= 1. || videoSize.width < 1. || videoSize.height < 1.)
+        return;
+
+    CGFloat pointsPerSample = MIN(viewSize.width / videoSize.width, viewSize.height / videoSize.height) * _zoomScale;
+    CGPoint translation = [recognizer translationInView:self.movieView];
+    [recognizer setTranslation:CGPointZero inView:self.movieView];
+
+    _zoomCenter.x -= translation.x / (videoSize.width * pointsPerSample);
+    _zoomCenter.y -= translation.y / (videoSize.height * pointsPerSample);
+    [self _applyZoom];
+}
+
+- (void)_applyZoom
+{
+    CGSize videoSize = _mediaplayer.videoSize;
+    if (videoSize.width < 1. || videoSize.height < 1.)
+        return;
+
+    if (_zoomScale <= 1.) {
+        _zoomCenter = CGPointMake(.5, .5);
+        [_mediaplayer setCropRatioWithNumerator:0 denominator:0];
+        return;
+    }
+
+    CGFloat halfWindow = .5 / _zoomScale;
+    _zoomCenter.x = MIN(MAX(_zoomCenter.x, halfWindow), 1. - halfWindow);
+    _zoomCenter.y = MIN(MAX(_zoomCenter.y, halfWindow), 1. - halfWindow);
+
+    [_mediaplayer setCropWindowWithX:(unsigned int)lround((_zoomCenter.x - halfWindow) * videoSize.width)
+                                   y:(unsigned int)lround((_zoomCenter.y - halfWindow) * videoSize.height)
+                               width:(unsigned int)lround(videoSize.width / _zoomScale)
+                              height:(unsigned int)lround(videoSize.height / _zoomScale)];
 }
 
 - (IBAction)switchAudioTrack:(id)sender

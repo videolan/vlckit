@@ -20,6 +20,7 @@ Version 4.0.0:
 - rewritten event management
 - fully exposed libvlc C API
 - Use NSDateComponents API for VLCTime.verboseStringValue
+- added crop window API to zoom and pan the video at full source quality
 
 Version 3.5.0:
 --------------
