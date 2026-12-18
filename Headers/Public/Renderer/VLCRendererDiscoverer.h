@@ -104,6 +104,7 @@ OBJC_VISIBLE
 
 /**
  * Start the renderer discoverer
+ * \note On iOS, visionOS and macOS 15+, the app's Info.plist needs `NSLocalNetworkUsageDescription` and `_googlecast._tcp` in `NSBonjourServices`. UPnP additionally requires the `com.apple.developer.networking.multicast` entitlement on iOS.
  * \return `YES` if successful, `NO` otherwise
  */
 - (BOOL)start;

@@ -114,6 +114,7 @@ OBJC_VISIBLE
 
 /**
  * start media discovery
+ * \note On iOS, visionOS and macOS 15+, LAN discoverers need `NSLocalNetworkUsageDescription` and the browsed service types (`_smb._tcp`, `_ftp._tcp`, `_nfs._tcp`, `_sftp-ssh._tcp`, `_webdav._tcp`, `_webdavs._tcp`) in `NSBonjourServices` in the app's Info.plist. UPnP, SAP and SMB discovery additionally require the `com.apple.developer.networking.multicast` entitlement on iOS.
  * \returns -1 if start failed, otherwise 0
  */
 - (int)startDiscoverer;
