@@ -28,7 +28,6 @@
 		7D0525A330C07B2D00EE674F /* libhvf.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 7D0525A230C07B2C00EE674F /* libhvf.tbd */; settings = {ATTRIBUTES = (Weak, ); }; };
 		7D24C2B61EC0A3390047E700 /* libbz2.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 7D24C2B51EC0A3390047E700 /* libbz2.tbd */; };
 		7D34F5531C909DDF008A39F0 /* VLCCustomDialogProvider.m in Sources */ = {isa = PBXBuildFile; fileRef = 7D34F5501C909DDF008A39F0 /* VLCCustomDialogProvider.m */; platformFilters = (ios, macos, tvos, xros, ); };
-		7D6263132BA5D61D00FAE5E1 /* libvlc_version.h in Headers */ = {isa = PBXBuildFile; fileRef = 7D6263122BA5D61D00FAE5E1 /* libvlc_version.h */; };
 		7D6263182BA5D6FB00FAE5E1 /* StaticLibVLC.m in Sources */ = {isa = PBXBuildFile; fileRef = 7D797FB41DF41EBA00AD93ED /* StaticLibVLC.m */; };
 		7D6586242FEEDAF00021A4EC /* VLCMediaSlave.h in Headers */ = {isa = PBXBuildFile; fileRef = 7D6586232FEEDAF00021A4EC /* VLCMediaSlave.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		7D6586262FEEDB040021A4EC /* VLCMediaSlave.m in Sources */ = {isa = PBXBuildFile; fileRef = 7D6586252FEEDB040021A4EC /* VLCMediaSlave.m */; };
@@ -61,7 +60,6 @@
 		7D8939721B500F38008F2B14 /* CFNetwork.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7D8938EA1B50098C008F2B14 /* CFNetwork.framework */; };
 		7D8939731B500F38008F2B14 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7D8938E81B500984008F2B14 /* QuartzCore.framework */; platformFilters = (ios, macos, tvos, xros, ); };
 		7D8939741B500F38008F2B14 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AACBBE490F95108600F1A2B1 /* Foundation.framework */; };
-		7D9A03D12BA8498300EFFA4A /* libvlc_version.h in CopyFiles */ = {isa = PBXBuildFile; fileRef = 7D6263122BA5D61D00FAE5E1 /* libvlc_version.h */; };
 		7DA7745A2A838BEB006E3273 /* VLCEventsConfiguration.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DA774592A838BEB006E3273 /* VLCEventsConfiguration.m */; };
 		7DA7745E2A838BFB006E3273 /* VLCEventsConfiguration.h in Headers */ = {isa = PBXBuildFile; fileRef = 7DA7745D2A838BFB006E3273 /* VLCEventsConfiguration.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		7DAA11B2203C5727000A7D2F /* libvlc_parser.h in Headers */ = {isa = PBXBuildFile; fileRef = 7DAA11B1203C56D5000A7D2F /* libvlc_parser.h */; };
@@ -101,6 +99,8 @@
 		7DE26F3C2BA72F65000CC89C /* libstatic-libvlc.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 7D89394E1B500DBC008F2B14 /* libstatic-libvlc.a */; };
 		7DE57BEE2AB84753009EF02B /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7D6C891F1C0CA81F00321894 /* AVFoundation.framework */; };
 		7DE649C130D54EEB00BE177F /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7DE649BF30D54DFB00BE177F /* PrivacyInfo.xcprivacy */; };
+		7DE649C930D59ADC00BE177F /* libvlc_version.h in Headers */ = {isa = PBXBuildFile; fileRef = 7DE649C830D59ADC00BE177F /* libvlc_version.h */; };
+		7DE649CA30D59AF800BE177F /* libvlc_version.h in CopyFiles */ = {isa = PBXBuildFile; fileRef = 7DE649C830D59ADC00BE177F /* libvlc_version.h */; };
 		7DEBDB07203C5727000A7D2F /* libvlc_media_discoverer.h in CopyFiles */ = {isa = PBXBuildFile; fileRef = 7DEBDAEA203C56D5000A7D2F /* libvlc_media_discoverer.h */; };
 		7DEBDB09203C5727000A7D2F /* libvlc_media_list_player.h in CopyFiles */ = {isa = PBXBuildFile; fileRef = 7DEBDAE2203C56D5000A7D2F /* libvlc_media_list_player.h */; };
 		7DEBDB0A203C5727000A7D2F /* libvlc_media_list.h in CopyFiles */ = {isa = PBXBuildFile; fileRef = 7DEBDADF203C56D4000A7D2F /* libvlc_media_list.h */; };
@@ -204,10 +204,10 @@
 				7DAA11B3203C5727000A7D2F /* libvlc_parser.h in CopyFiles */,
 				7DEBDB0C203C5727000A7D2F /* libvlc_media.h in CopyFiles */,
 				7DFB523228D0B2F10020DCDE /* libvlc_picture.h in CopyFiles */,
-				7D9A03D12BA8498300EFFA4A /* libvlc_version.h in CopyFiles */,
 				7DEBDB0D203C5727000A7D2F /* libvlc_renderer_discoverer.h in CopyFiles */,
 				7DEBDB0F203C5727000A7D2F /* libvlc.h in CopyFiles */,
 				7DB9CEE62BA8B57C0086981B /* libvlc_video.h in CopyFiles */,
+				7DE649CA30D59AF800BE177F /* libvlc_version.h in CopyFiles */,
 				7DEBDB10203C5727000A7D2F /* vlc.h in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -259,7 +259,6 @@
 		7D34F5551C909DF6008A39F0 /* VLCCustomDialogProvider.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = VLCCustomDialogProvider.h; sourceTree = "<group>"; };
 		7D5F8009185B72EB00C2CD75 /* VLCMediaListPlayer.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = VLCMediaListPlayer.m; sourceTree = "<group>"; };
 		7D5F800B185B730F00C2CD75 /* VLCMediaListPlayer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = VLCMediaListPlayer.h; sourceTree = "<group>"; };
-		7D6263122BA5D61D00FAE5E1 /* libvlc_version.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = libvlc_version.h; path = Headers/libvlc/libvlc_version.h; sourceTree = "<group>"; };
 		7D6586232FEEDAF00021A4EC /* VLCMediaSlave.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VLCMediaSlave.h; sourceTree = "<group>"; };
 		7D6586252FEEDB040021A4EC /* VLCMediaSlave.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VLCMediaSlave.m; sourceTree = "<group>"; };
 		7D6586272FEEDB760021A4EC /* VLCMediaDownloader.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VLCMediaDownloader.h; sourceTree = "<group>"; };
@@ -349,6 +348,7 @@
 		7DE26F2E2BA72D98000CC89C /* vlc-plugins-appletv-simulator-x86_64.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "vlc-plugins-appletv-simulator-x86_64.h"; sourceTree = "<group>"; };
 		7DE57BEC2AB84504009EF02B /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk/System/Library/Frameworks/AVFoundation.framework; sourceTree = DEVELOPER_DIR; };
 		7DE649BF30D54DFB00BE177F /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		7DE649C830D59ADC00BE177F /* libvlc_version.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = libvlc_version.h; path = libvlc/vlc/include/vlc/libvlc_version.h; sourceTree = "<group>"; };
 		7DE9EAD31FB9E00E00859664 /* CoreMedia.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreMedia.framework; path = Platforms/AppleTVOS.platform/Developer/SDKs/AppleTVOS11.1.sdk/System/Library/Frameworks/CoreMedia.framework; sourceTree = DEVELOPER_DIR; };
 		7DE9EAD51FB9E01700859664 /* VideoToolbox.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = VideoToolbox.framework; path = Platforms/AppleTVOS.platform/Developer/SDKs/AppleTVOS11.1.sdk/System/Library/Frameworks/VideoToolbox.framework; sourceTree = DEVELOPER_DIR; };
 		7DE9EAD71FB9E02200859664 /* AudioToolbox.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AudioToolbox.framework; path = Platforms/AppleTVOS.platform/Developer/SDKs/AppleTVOS11.1.sdk/System/Library/Frameworks/AudioToolbox.framework; sourceTree = DEVELOPER_DIR; };
@@ -892,7 +892,7 @@
 				7DFB521E28D0B2740020DCDE /* libvlc_picture.h */,
 				7DEBDAE4203C56D5000A7D2F /* libvlc_renderer_discoverer.h */,
 				7DEBDAE6203C56D5000A7D2F /* libvlc.h */,
-				7D6263122BA5D61D00FAE5E1 /* libvlc_version.h */,
+				7DE649C830D59ADC00BE177F /* libvlc_version.h */,
 				7DB9CEE42BA8B5730086981B /* libvlc_video.h */,
 				7DEBDAE7203C56D5000A7D2F /* vlc.h */,
 			);
@@ -1014,7 +1014,6 @@
 				7DFB521B28D0ABA50020DCDE /* VLCFilter+Internal.h in Headers */,
 				7DDC020E1B501ECF0078FC84 /* VLCMediaList.h in Headers */,
 				3C4A7E1A281C538100577290 /* VLCMediaMetaData.h in Headers */,
-				7D6263132BA5D61D00FAE5E1 /* libvlc_version.h in Headers */,
 				7DF2DFB92BABF83100835369 /* VLCVideoView.h in Headers */,
 				7DFB521428D0AA820020DCDE /* VLCFilter.h in Headers */,
 				ED25609C21F3A9FE00396F9B /* MobileVLCKitTests-Bridging-Header.h in Headers */,
@@ -1027,6 +1026,7 @@
 				7DE26F312BA72D98000CC89C /* vlc-plugins-iphone-simulator-x86_64.h in Headers */,
 				7DDC02111B501ECF0078FC84 /* VLCMediaDiscoverer.h in Headers */,
 				7DFDF4EB1C9AF27A00BA86A6 /* VLCDialogProvider.h in Headers */,
+				7DE649C930D59ADC00BE177F /* libvlc_version.h in Headers */,
 				7DE26F362BA72D98000CC89C /* vlc-plugins-iphone-simulator.h in Headers */,
 				7DE26F382BA72D98000CC89C /* vlc-plugins-appletv-simulator-x86_64.h in Headers */,
 				7DED47F42CA83E3300B9358A /* VLCMediaParser.h in Headers */,
